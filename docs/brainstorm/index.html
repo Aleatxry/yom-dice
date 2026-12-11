@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สมุดคิดกติกา ทอยชะตา พญายม</title>
+<meta name="claude:search" content="สมุดภาพสำหรับทีมใช้ระดมความคิดกติกาใหม่ของเกมทอยเต๋า ทอยชะตา พญายม ก่อนงานแข่งเกมบน KUB Chain รวบรวมข้อจำกัดจากงานแข่ง blockchain ระบบกันโกง และเวลากับทีม พร้อมคำถามที่กติกาใหม่ต้องตอบ หน้าตาเป็นสมุดขาวดำภาพ pixel art แบบเกมย้อนยุค">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* Layout: สมุดกระดาษขาว หมึกดำ แบ่งเป็นหน้า ๆ แต่ละหน้ามีภาพ pixel ประกอบ สีชาดใช้ที่เดียวคือจุดที่แตะ chain และคำเตือน */
+:root {
+  --paper: #f4f2ec;
+  --ink: #141414;
+  --ink-soft: #4a4844;
+  --rule: #d6d2c8;
+  --seal: #a3271b;
+  --card: #fbfaf6;
+  --font-display: "Silkscreen", "IBM Plex Sans Thai", monospace;
+  --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121211;
+    --ink: #eceae4;
+    --ink-soft: #aaa69d;
+    --rule: #34332f;
+    --seal: #e0675a;
+    --card: #1a1a18;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121211;
+  --ink: #eceae4;
+  --ink-soft: #aaa69d;
+  --rule: #34332f;
+  --seal: #e0675a;
+  --card: #1a1a18;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 80px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; max-width: 65ch; }
+.px { image-rendering: pixelated; shape-rendering: crispEdges; display: block; }
+.px rect { fill: var(--ink); }
+.px .s { fill: var(--seal); }
+
+/* top bar */
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 2px solid var(--ink); }
+.bar .tag { font-family: var(--font-display); font-size: 13px; letter-spacing: .04em; }
+.theme-btn {
+  min-width: 44px; min-height: 44px; padding: 0 14px;
+  background: var(--card); color: var(--ink);
+  border: 2px solid var(--ink); font: 600 14px var(--font-body); cursor: pointer;
+}
+.theme-btn:focus-visible, a:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
+
+/* cover */
+.cover { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 40px 0 32px; border-bottom: 2px solid var(--ink); }
+.cover h1 { font-size: clamp(30px, 6vw, 48px); font-weight: 700; }
+.cover .en { font-family: var(--font-display); font-size: 14px; color: var(--ink-soft); margin-top: 6px; }
+.cover p { margin-top: 14px; color: var(--ink-soft); }
+.dice-row { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+
+/* sections */
+section { padding: 44px 0 8px; }
+.chap { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
+.chap .no { font-family: var(--font-display); font-size: 14px; border: 2px solid var(--ink); padding: 2px 8px; }
+.chap h2 { font-size: clamp(22px, 4vw, 30px); }
+.lede { color: var(--ink-soft); margin-bottom: 22px; }
+
+/* constraint cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 2px solid var(--ink); padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card .head { display: flex; gap: 12px; align-items: center; }
+.card h3 { font-size: 18px; }
+.card p { font-size: 15px; color: var(--ink-soft); }
+.card.hard { box-shadow: 6px 6px 0 var(--ink); }
+.pill { font-family: var(--font-display); font-size: 12px; justify-self: start; padding: 1px 8px; border: 2px solid currentColor; }
+.pill.fixed { color: var(--seal); }
+.pill.soft { color: var(--ink-soft); }
+
+/* diagrams */
+.figure { background: var(--card); border: 2px solid var(--ink); padding: 20px; margin: 22px 0 8px; overflow-x: auto; }
+.figure .cap { font-size: 14px; color: var(--ink-soft); margin-top: 14px; }
+.flow { display: flex; align-items: stretch; gap: 0; min-width: 640px; }
+.step { flex: 1; display: grid; justify-items: center; gap: 8px; text-align: center; font-size: 14px; padding: 8px 4px; position: relative; }
+.step .box { border: 2px solid var(--ink); padding: 10px; background: var(--paper); }
+.step.chain .box { border-color: var(--seal); border-width: 3px; }
+.step .lab { font-weight: 600; }
+.step .sub { color: var(--ink-soft); font-size: 13px; }
+.step.chain .sub { color: var(--seal); font-weight: 600; }
+.arrow { align-self: center; font-family: var(--font-display); font-size: 18px; padding: 0 2px; margin-top: -34px; }
+.offchain { border-top: 2px dashed var(--ink-soft); margin: 10px 18% 0; text-align: center; font-size: 13px; color: var(--ink-soft); padding-top: 6px; }
+
+.seed { display: grid; grid-template-columns: auto 1fr; gap: 14px 18px; align-items: center; min-width: 520px; }
+.seed .who { font-weight: 600; font-size: 15px; }
+.seed .faces { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.seed .seedbox { font-family: var(--font-display); font-size: 13px; border: 2px solid var(--ink); padding: 2px 8px; margin-right: 8px; }
+.seed .ok { font-weight: 700; }
+.seed .bad { color: var(--seal); font-weight: 700; }
+
+.timeline { display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)); min-width: 600px; border-top: 2px solid var(--ink); }
+.day { padding: 12px 10px 6px; border-left: 2px solid var(--ink); display: grid; gap: 6px; align-content: start; }
+.day:last-child { border-right: 2px solid var(--ink); }
+.day .d { font-family: var(--font-display); font-size: 13px; }
+.day .t { font-size: 14px; }
+.day.today .d::after { content: " ← วันนี้"; font-family: var(--font-body); font-weight: 600; }
+.day.event { background: var(--ink); color: var(--paper); }
+
+/* questions */
+.qs { display: grid; gap: 12px; counter-reset: q; }
+.q { display: grid; grid-template-columns: 44px 1fr; gap: 14px; border-bottom: 2px solid var(--rule); padding: 12px 0 16px; }
+.q::before { counter-increment: q; content: counter(q); font-family: var(--font-display); font-size: 20px; border: 2px solid var(--ink); width: 44px; height: 44px; display: grid; place-items: center; }
+.q h3 { font-size: 18px; }
+.q p { font-size: 15px; color: var(--ink-soft); margin-top: 4px; }
+.q .eg { font-size: 14px; margin-top: 8px; padding-left: 12px; border-left: 3px solid var(--rule); color: var(--ink-soft); }
+.q .why { display: inline-block; font-size: 13px; font-weight: 600; margin-top: 8px; }
+.q .why.score { color: var(--ink); }
+.q .why.replay { color: var(--seal); }
+
+/* filter */
+.filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.gate { border: 2px solid var(--ink); padding: 18px; display: grid; gap: 10px; background: var(--card); }
+.gate .k { font-family: var(--font-display); font-size: 13px; }
+.gate h3 { font-size: 18px; }
+.gate p { font-size: 15px; color: var(--ink-soft); }
+
+/* idea sketches */
+.note { font-size: 14px; color: var(--ink-soft); border: 2px dashed var(--ink-soft); padding: 10px 14px; margin-bottom: 16px; }
+.ideas { display: grid; gap: 14px; }
+.idea { border: 2px solid var(--ink); background: var(--card); padding: 18px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+.idea h3 { font-size: 18px; }
+.idea p { font-size: 15px; color: var(--ink-soft); margin-top: 6px; }
+.idea ul { margin: 8px 0 0; padding-left: 20px; font-size: 15px; }
+.idea .fit { font-size: 13px; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.idea .fit span { border: 2px solid var(--rule); padding: 0 8px; }
+
+/* keep */
+.keep { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.keep > div { border: 2px solid var(--ink); padding: 18px; background: var(--card); }
+.keep h3 { font-size: 17px; margin-bottom: 8px; }
+.keep ul { margin: 0; padding-left: 20px; font-size: 15px; }
+.keep .free h3 { color: var(--ink); }
+.keep .lock h3 { color: var(--seal); }
+
+footer { margin-top: 56px; padding-top: 16px; border-top: 2px solid var(--ink); font-size: 13px; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .cover { grid-template-columns: 1fr; justify-items: start; }
+  .keep { grid-template-columns: 1fr; }
+  .idea { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roll rect { transition: opacity .2s; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <span class="tag">YOM DICE / RULES WORKBOOK</span>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="สลับธีมสว่างหรือมืด">สลับธีม</button>
+  </div>
+
+  <header class="cover">
+    <svg class="px" id="yamaCover" width="160" height="160" role="img" aria-label="ภาพ pixel หน้าพญายมสวมมงกุฎ"></svg>
+    <div>
+      <h1>สมุดคิดกติกาใหม่<br>ทอยชะตา พญายม</h1>
+      <div class="en">AI ARCADE 2026 · KUB CHAIN · 15.12.2569</div>
+      <p>เล่มนี้รวบรวมข้อจำกัดที่กติกาใหม่ต้องอยู่ในกรอบ และคำถามที่ต้องตอบให้ชัดก่อนเริ่มเขียนโค้ด ใช้ประกอบตอนทีมระดมความคิด อ่านเสร็จแล้วค่อยร่างกติกา</p>
+      <div class="dice-row" id="coverDice" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <!-- 1 -->
+  <section aria-labelledby="c1">
+    <div class="chap"><span class="no">01</span><h2 id="c1">ข้อจำกัดจากงานแข่ง</h2></div>
+    <p class="lede">ข้อพวกนี้เปลี่ยนไม่ได้ เพราะมาจากโจทย์และเกณฑ์ตัดสิน ถ้ากติกาใหม่ไปขัดกับข้อไหน เสียคะแนนแน่นอน</p>
+    <div class="grid">
+      <div class="card hard">
+        <div class="head"><svg class="px" data-sprite="link" width="48" height="48" aria-hidden="true"></svg><h3>chain ต้องมีความหมายต่อการเล่น</h3></div>
+        <p>เกณฑ์หนักสุด 350 จาก 1,500 คะแนน ของบน chain ต้องเปลี่ยนวิธีเล่นจริง ไม่ใช่แค่ของสะสม ตอนนี้คำตอบคือ "เครื่องรางที่ชนะมาได้ พกเข้ารอบใหม่ได้"</p>
+        <span class="pill fixed">ห้ามหลุด</span>
+      </div>
+      <div class="card hard">
+        <div class="head"><svg class="px" data-sprite="hourglass" width="48" height="48" aria-hidden="true"></svg><h3>รอบละ 3–5 นาที</h3></div>
+        <p>ต้องเล่นสดให้กรรมการดูตอน pitch ถ้ารอบยาวกว่านี้ จะเล่นให้ดูจนจบไม่ทัน</p>
+        <span class="pill fixed">ห้ามหลุด</span>
+      </div>
+      <div class="card hard">
+        <div class="head"><svg class="px" data-sprite="phone" width="48" height="48" aria-hidden="true"></svg><h3>เล่นบนมือถือด้วยการแตะ</h3></div>
+        <p>ฟอร์มส่งงานขอลิงก์เกมที่เล่นบนมือถือได้ ทุกปุ่มต้องกดด้วยนิ้วได้สบาย และต้องเข้าใจได้ในไม่กี่วินาที</p>
+        <span class="pill fixed">ห้ามหลุด</span>
+      </div>
+      <div class="card hard">
+        <div class="head"><svg class="px" data-sprite="coin" width="48" height="48" aria-hidden="true"></svg><h3>ห้ามพนันด้วย USDT</h3></div>
+        <p>ถ้าอยากได้ Bonus USDT ต้องใช้ซื้อของที่รู้ล่วงหน้าว่าได้อะไร เช่น สกินเต๋า ห้ามเดิมพันกับผลลูกเต๋า และห้ามขายซองสุ่ม</p>
+        <span class="pill fixed">ห้ามหลุด</span>
+      </div>
+      <div class="card">
+        <div class="head"><svg class="px" data-sprite="scroll" width="48" height="48" aria-hidden="true"></svg><h3>ธีมต้องเป็นของเราเอง</h3></div>
+        <p>ได้แรงบันดาลใจจาก Dice of Kalma กับ Balatro ได้ แต่ห้ามลอกชื่อ ภาพ หรือตัวละคร</p>
+        <span class="pill fixed">ห้ามหลุด</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section aria-labelledby="c2">
+    <div class="chap"><span class="no">02</span><h2 id="c2">ข้อจำกัดจาก blockchain</h2></div>
+    <p class="lede">ทุกครั้งที่แตะ chain ผู้เล่นต้องรอยืนยัน ต้องจ่ายค่า gas และธุรกรรมอาจล้มเหลวได้ ตอนเล่นจึงไม่ควรแตะ chain เลย ให้แตะแค่ตอนเริ่มกับตอนจบ</p>
+
+    <div class="figure" role="img" aria-label="แผนภาพ 1 รอบ: เริ่มรอบอ่านเครื่องรางจาก chain, เล่นด่าน 1 ถึง 3 นอก chain, ชนะแล้ว mint บน chain">
+      <div class="flow">
+        <div class="step chain"><div class="box"><svg class="px" data-sprite="coin" width="40" height="40" aria-hidden="true"></svg></div><span class="lab">เริ่มรอบ</span><span class="sub">◆ อ่านจาก chain (ฟรี)</span></div>
+        <span class="arrow" aria-hidden="true">›</span>
+        <div class="step"><div class="box" data-die="2"></div><span class="lab">ด่าน 1</span><span class="sub">ในเครื่องผู้เล่น</span></div>
+        <span class="arrow" aria-hidden="true">›</span>
+        <div class="step"><div class="box" data-die="4"></div><span class="lab">ด่าน 2</span><span class="sub">ในเครื่องผู้เล่น</span></div>
+        <span class="arrow" aria-hidden="true">›</span>
+        <div class="step"><div class="box"><svg class="px" data-sprite="yama" width="40" height="40" aria-hidden="true"></svg></div><span class="lab">ด่าน 3 พญายม</span><span class="sub">ในเครื่องผู้เล่น</span></div>
+        <span class="arrow" aria-hidden="true">›</span>
+        <div class="step chain"><div class="box"><svg class="px" data-sprite="link" width="40" height="40" aria-hidden="true"></svg></div><span class="lab">ชนะ → mint</span><span class="sub">◆ เขียนลง chain (เสีย gas)</span></div>
+      </div>
+      <div class="offchain">ช่วงกลางทั้งหมดไม่แตะ chain · กติกาจะซับซ้อนแค่ไหนก็ได้ ไม่เสีย gas</div>
+      <p class="cap">กรอบสีชาดที่มีเครื่องหมาย ◆ คือจุดที่แตะ chain มีแค่ 2 จุดต่อรอบ กติกาใหม่ควรรักษาจำนวนนี้ไว้</p>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <div class="card">
+        <h3>ผู้เล่นใหม่ไม่มี KUB ในกระเป๋าเลย</h3>
+        <p>wallet ที่สร้างให้ตอนล็อกอินเริ่มต้นจากศูนย์ ถ้ากติกาบังคับให้ทำธุรกรรมก่อนเล่น ผู้เล่นใหม่จะติดอยู่หน้าแรก ให้เล่นได้ก่อนเสมอ ค่อยมาใช้ chain ตอนจะรับรางวัล</p>
+        <span class="pill soft">ออกแบบรอบนี้</span>
+      </div>
+      <div class="card">
+        <h3>จำนวนชนิดเครื่องรางแก้ยาก</h3>
+        <p>contract ตอนนี้รับ ID 1–10 ถ้าจะเปลี่ยนจำนวน ต้องแก้ contract แล้ว deploy ใหม่ ส่วนชื่อ ภาพ และความสามารถแก้ได้ตลอด เพราะไม่ได้อยู่บน chain</p>
+        <span class="pill soft">ถามก่อนเปลี่ยน</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section aria-labelledby="c3">
+    <div class="chap"><span class="no">03</span><h2 id="c3">ข้อจำกัดจากระบบกันโกง</h2></div>
+    <p class="lede">ก่อนเซ็นรับรองให้ mint ได้ backend จะเล่นรอบนั้นซ้ำเพื่อตรวจผล ลูกเต๋าในเกมไม่ได้สุ่มจริง แต่คำนวณจากเลขตั้งต้นที่เรียกว่า seed ถ้าใช้ seed เดียวกันและสูตรเดียวกัน จะได้หน้าเต๋าชุดเดิมทุกครั้ง</p>
+
+    <div class="figure" role="img" aria-label="แผนภาพ seed: เกมกับ backend ใช้ seed เดียวกันได้หน้าเต๋าเหมือนกัน แต่ถ้าเกมใช้ตัวสุ่มของ GameMaker เองจะได้ผลไม่ตรง">
+      <div class="seed" id="seedFig">
+        <span class="who">เกม (GameMaker)</span>
+        <div class="faces" data-row="a"><span class="seedbox">SEED 4821</span></div>
+        <span class="who">backend (JS)</span>
+        <div class="faces" data-row="b"><span class="seedbox">SEED 4821</span><span class="ok">= ตรงกัน ผ่าน</span></div>
+        <span class="who">เกมที่ใช้ irandom()</span>
+        <div class="faces" data-row="c"><span class="seedbox">SEED 4821</span><span class="bad">✕ ไม่ตรง ตรวจผลไม่ได้</span></div>
+      </div>
+      <p class="cap">ทุกอย่างที่สุ่ม ทั้งหน้าเต๋า ตัวเลือกเครื่องราง และอีเวนต์ ต้องดึงจาก seed เดียวกันตามลำดับเดียวกัน ฝั่งเกมห้ามใช้ตัวสุ่มของ GameMaker เอง</p>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <div class="card">
+        <h3>กติกาต้องเขียนเป็นโค้ดได้ชัด 100%</h3>
+        <p>ห้ามมีจุดที่ต้องตีความ เช่น คูณ 1.5 แล้วได้ทศนิยม ต้องปัดแบบเดียวกันทั้งสองฝั่ง ถ้าไม่ตรงกันแม้แต้มเดียว ระบบจะตัดสินว่าโกง</p>
+      </div>
+      <div class="card">
+        <h3>ยิ่งซับซ้อน ยิ่งเสี่ยงผลไม่ตรง</h3>
+        <p>ทุกเงื่อนไขพิเศษต้องเขียนตรงกันทั้ง GML และ JS ถ้าทำให้ตรงกันไม่ทัน ต้องถอยไปใช้แผนสำรอง คือไม่เล่นซ้ำตรวจผล แต่จำกัด wallet ละ 1 ชิ้นต่อวันแทน ระบบกันโกงก็จะอ่อนลง</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section aria-labelledby="c4">
+    <div class="chap"><span class="no">04</span><h2 id="c4">ข้อจำกัดจากเวลาและทีม</h2></div>
+    <p class="lede">ข้อนี้สำคัญที่สุดตอนนี้ กติกาดีแค่ไหน ถ้าทำไม่เสร็จก่อนวันงาน ก็ได้คะแนนศูนย์</p>
+
+    <div class="figure" role="img" aria-label="ไทม์ไลน์ 11 ถึง 15 ธันวาคม พร้อมงานที่เสนอในแต่ละวัน">
+      <div class="timeline">
+        <div class="day today"><span class="d">11 DEC</span><span class="t">ระดมความคิด<br>ปิดกติกาให้จบ</span></div>
+        <div class="day"><span class="d">12 DEC</span><span class="t">แกนหลักเล่นได้<br>ทั้ง GML และ JS</span></div>
+        <div class="day"><span class="d">13 DEC</span><span class="t">ต่อกับเว็บ<br>mint บน Testnet</span></div>
+        <div class="day"><span class="d">14 DEC</span><span class="t">ปรับตัวเลข<br>ซ้อม pitch</span></div>
+        <div class="day event"><span class="d">15 DEC</span><span class="t">วันงาน<br>Mainnet + ส่ง 17:00</span></div>
+      </div>
+      <p class="cap">แผนที่เสนอไว้ ยังไม่ได้ตกลงกันในทีม สิ่งที่แน่นอนคือกติกาต้องนิ่งภายในวันนี้ เพื่อให้คนทำเกมมีเวลาเต็ม 2 วัน</p>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <div class="card">
+        <div class="head"><svg class="px" data-sprite="person" width="40" height="40" aria-hidden="true"></svg><h3>คนทำ GameMaker มีคนเดียว</h3></div>
+        <p>ทุกกติกาที่เพิ่ม = งานเขาเพิ่ม ทั้ง logic, หน้าจอ, และแอนิเมชัน</p>
+      </div>
+      <div class="card">
+        <div class="head"><svg class="px" data-sprite="person" width="40" height="40" aria-hidden="true"></svg><h3>คนออกแบบวาดทุกชิ้น</h3></div>
+        <p>เครื่องราง บอส ไอคอน และฉาก ต้องวาดหมด ภาพ pixel 16×16 ขาวดำวาดได้เร็วก็จริง แต่ก็ยังมีจำนวนจำกัด</p>
+      </div>
+      <div class="card">
+        <div class="head"><svg class="px" data-sprite="person" width="40" height="40" aria-hidden="true"></svg><h3>เผื่อเวลาปรับสมดุล</h3></div>
+        <p>กติกาใหม่ที่ยังไม่ได้ลองเล่น อาจง่ายหรือยากเกินจนชนะพญายมไม่ได้ เก็บตัวเลขทั้งหมดไว้ในไฟล์ config ไฟล์เดียว จะได้ปรับได้เร็ว</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section aria-labelledby="c5">
+    <div class="chap"><span class="no">05</span><h2 id="c5">กติกาใหม่ต้องตอบ 7 ข้อนี้</h2></div>
+    <p class="lede">ข้อ 1–4 ตัดสินว่าแต้มแต่ละมือออกมาเท่าไร ข้อ 5–7 กระทบการเล่นซ้ำตรวจผลกับตารางอันดับ ตอบไม่ครบ จะเขียนโค้ดไม่ได้</p>
+    <div class="qs">
+      <div class="q"><div><h3>ผ่านด่านยังไง</h3><p>แต้มสะสมข้ามมือไหม ถึงเป้าแล้วผ่านทันทีเลย หรือต้องเล่นให้ครบทุกมือก่อน</p><span class="why score">■ กระทบการคิดแต้ม</span></div></div>
+      <div class="q"><div><h3>ด่านบอสมีอะไรพิเศษ</h3><p>ด่านไหนนับเป็นบอส และกติกาพิเศษมีผลกับผลรวมแต้มอย่างเดียว หรือกับการจับมือด้วย</p><p class="eg">ตัวอย่าง: ทอยได้ 1-1-1-4-5 ในด่านที่ไม่นับหน้า 1 ยังนับเป็นมือตองอยู่ไหม</p><span class="why score">■ กระทบการคิดแต้ม</span></div></div>
+      <div class="q"><div><h3>ทศนิยมปัดตอนไหน</h3><p>ถ้ามีตัวคูณอย่าง ×1.5 จะปัดตอนท้ายสุดหรือทุกขั้น และปัดขึ้นหรือปัดลง</p><p class="eg">ตัวอย่าง: 135 × 1.5 = 202.5 ได้ 202 หรือ 203</p><span class="why score">■ กระทบการคิดแต้ม</span></div></div>
+      <div class="q"><div><h3>เครื่องรางหลายชิ้นใช้พร้อมกัน คิดตามลำดับไหน</h3><p>แบบบวกแต้ม แบบบวกตัวคูณ และแบบคูณตัวคูณ คิดชิ้นไหนก่อนหลัง ลำดับต่างกัน แต้มก็ต่างกัน</p><span class="why score">■ กระทบการคิดแต้ม</span></div></div>
+      <div class="q"><div><h3>อะไรบ้างที่ต้องสุ่ม</h3><p>เช่น ตัวเลือกเครื่องรางชั่วคราว 3 ชิ้น สุ่มจากกองไหน ซ้ำกับที่ถืออยู่ได้ไหม ทุกอย่างที่สุ่มต้องดึงจาก seed</p><span class="why replay">◆ กระทบการเล่นซ้ำตรวจผล</span></div></div>
+      <div class="q"><div><h3>แพ้แล้วได้ชีวิตเพิ่ม แต้มเดิมไปไหน</h3><p>ถ้ามีของช่วยคืนชีพ แต้มที่ทำไว้ในด่านรีเซ็ตหรือเก็บไว้ และได้กี่มือ</p><span class="why replay">◆ กระทบการเล่นซ้ำตรวจผล</span></div></div>
+      <div class="q"><div><h3>คะแนนของรอบนับยังไง</h3><p>ตัวเลขที่ขึ้นตารางอันดับคืออะไร: รวมทุกด่าน แค่ด่านสุดท้าย หรือนับแต้มที่เกินเป้า</p><span class="why replay">◆ กระทบตารางอันดับ</span></div></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section aria-labelledby="c6">
+    <div class="chap"><span class="no">06</span><h2 id="c6">กรองไอเดียด้วย 3 คำถาม</h2></div>
+    <p class="lede">แกนหลักต้องเล็กและทำเสร็จจริง ส่วนเสริมให้มีน้อยแต่มีความหมาย ไอเดียไหนตอบว่า "ไม่" แม้แค่ข้อเดียว ให้ตัดออกหรือเก็บไว้ทำทีหลัง</p>
+    <div class="filter">
+      <div class="gate"><span class="k">GATE 1</span><h3>คนทำเกมทำทันใน 2 วันไหม</h3><p>รวมเวลาทำหน้าจอกับแอนิเมชันด้วย ไม่ใช่แค่ logic</p></div>
+      <div class="gate"><span class="k">GATE 2</span><h3>อธิบายให้กรรมการเข้าใจได้ในประโยคเดียวไหม</h3><p>ถ้าต้องอธิบายนาน จะเสียเวลาเดโมบนเวที</p></div>
+      <div class="gate"><span class="k">GATE 3</span><h3>ช่วยเล่าว่าทำไมต้องอยู่บน chain ไหม</h3><p>ไอเดียที่ทำให้เครื่องราง NFT สำคัญขึ้น ได้คะแนนในเกณฑ์ที่หนักสุด</p></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section aria-labelledby="c7">
+    <div class="chap"><span class="no">07</span><h2 id="c7">จุดเริ่มคิด</h2></div>
+    <div class="note">นี่เป็นตัวอย่างทิศทางที่ AI เสนอไว้ให้คิดต่อ ทีมยังไม่ได้เลือก เอามาผสม แก้ หรือทิ้งได้ทั้งหมด</div>
+    <div class="ideas">
+      <div class="idea">
+        <div class="box" data-die="5" aria-hidden="true"></div>
+        <div>
+          <h3>A · คงแกนเดิม ตัดให้เล็กลง</h3>
+          <p>เก็บระบบมือโป๊กเกอร์เต๋าไว้ แต่ลดจำนวนมือจาก 9 แบบ เหลือ 5–6 แบบ และให้เครื่องรางมีแค่ 2 ประเภท คือบวกแต้มกับคูณแต้ม</p>
+          <ul><li>ลำดับการคิดแต้มชัดเจน ฝั่ง GML กับ JS ทำให้ตรงกันได้ง่าย</li><li>ดีที่สุดถ้าทีมกังวลเรื่องเวลา</li></ul>
+          <div class="fit"><span>Gate 1 ✓</span><span>Gate 2 ✓</span><span>Gate 3 เท่าเดิม</span></div>
+        </div>
+      </div>
+      <div class="idea">
+        <svg class="px" data-sprite="yama" width="64" height="64" aria-hidden="true"></svg>
+        <div>
+          <h3>B · บอสแต่ละด่านมีคำสาปของตัวเอง</h3>
+          <p>แต่ละด่านมีกติกาพิเศษ 1 ข้อ เช่น "หน้า 1 ไม่นับ", "ทอยใหม่ได้แค่ครั้งเดียว", "ล็อกลูกได้แค่ 2 ลูก" ทำให้ทั้ง 3 ด่านเล่นต่างกัน</p>
+          <ul><li>เครื่องรางบางชิ้นใช้ลบคำสาปได้ ทำให้มีเหตุผลที่ต้องเลือกพกชิ้นไหน</li><li>คนออกแบบวาดบอสแค่ 3 ตัว</li></ul>
+          <div class="fit"><span>Gate 1 พอได้</span><span>Gate 2 ✓</span><span>Gate 3 ✓ NFT มีหน้าที่ชัดขึ้น</span></div>
+        </div>
+      </div>
+      <div class="idea">
+        <svg class="px" data-sprite="coin" width="64" height="64" aria-hidden="true"></svg>
+        <div>
+          <h3>C · เครื่องรางสะสมพลังข้ามรอบ</h3>
+          <p>ชนะพญายมด้วยเครื่องรางชิ้นเดิมหลายครั้ง แล้วชิ้นนั้นจะเก่งขึ้น เก็บระดับไว้บน chain เพื่อให้คนเห็นว่าของชิ้นนี้ผ่านอะไรมาบ้าง</p>
+          <ul><li>เล่าเรื่องบน chain ได้แรงที่สุด</li><li>แต่ต้องแก้ contract และเพิ่มธุรกรรม ซึ่งเสี่ยงที่สุดในเวลา 4 วัน</li></ul>
+          <div class="fit"><span>Gate 1 เสี่ยง</span><span>Gate 2 ✓</span><span>Gate 3 ✓✓</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section aria-labelledby="c8">
+    <div class="chap"><span class="no">08</span><h2 id="c8">อะไรเปลี่ยนได้ อะไรควรคงไว้</h2></div>
+    <div class="keep">
+      <div class="free">
+        <h3>เปลี่ยนได้สบาย (ไม่กระทบงานที่ทำแล้ว)</h3>
+        <ul>
+          <li>ชื่อ ภาพ และความสามารถของเครื่องราง</li>
+          <li>จำนวนด่าน เป้าแต้ม และจำนวนมือ</li>
+          <li>มือเต๋า แต้มฐาน และตัวคูณ</li>
+          <li>ธีม เรื่องราว และตัวละคร</li>
+        </ul>
+      </div>
+      <div class="lock">
+        <h3>◆ ถามก่อนเปลี่ยน (ต้องแก้ contract)</h3>
+        <ul>
+          <li>จำนวนชนิดเครื่องราง NFT (ตอนนี้ 10)</li>
+          <li>ได้ NFT 1 ชิ้นต่อการชนะ 1 รอบ</li>
+          <li>ข้อมูลที่บันทึกบน chain: ผู้เล่น ชิ้นที่ได้ คะแนน รอบ</li>
+          <li>เพิ่มธุรกรรมระหว่างเล่น</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>ทอยชะตา พญายม · สมุดคิดกติกา · 11 ธ.ค. 2569</span>
+    <span>ภาพประกอบทั้งหมดเป็นภาพร่าง ไม่ใช่ภาพจริงในเกม</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var SPRITES = {
+    yama: [
+      "...#...##...#...",
+      "...##.####.##...",
+      "...##########...",
+      "..############..",
+      "..#..........#..",
+      ".##.##....##.##.",
+      ".#.####..####.#.",
+      ".#..##....##..#.",
+      ".#............#.",
+      ".#.....##.....#.",
+      ".##..........##.",
+      "..#.#.#..#.#.#..",
+      "..#.########.#..",
+      "...#........#...",
+      "....########....",
+      "................"
+    ],
+    link: [
+      "..........",
+      ".######...",
+      ".#....#...",
+      ".#....#...",
+      ".#..######",
+      ".#..#.#..#",
+      ".######..#",
+      "....#....#",
+      "....######",
+      ".........."
+    ],
+    hourglass: [
+      "#########",
+      "#.......#",
+      ".#.###.#.",
+      "..#.#.#..",
+      "...#.#...",
+      "....#....",
+      "...#.#...",
+      "..#...#..",
+      ".#..#..#.",
+      "#..###..#",
+      "#########"
+    ],
+    phone: [
+      ".#######.",
+      "#.......#",
+      "#.#####.#",
+      "#.#...#.#",
+      "#.#...#.#",
+      "#.#...#.#",
+      "#.#####.#",
+      "#.......#",
+      "#...#...#",
+      ".#######."
+    ],
+    coin: [
+      "..#####..",
+      ".#.....#.",
+      "#..###..#",
+      "#.#...#.#",
+      "#.#.#.#.#",
+      "#.#...#.#",
+      "#..###..#",
+      ".#.....#.",
+      "..#####.."
+    ],
+    scroll: [
+      ".########.",
+      "#........#",
+      ".#.####.#.",
+      ".#......#.",
+      ".#.#####.#",
+      ".#......#.",
+      ".#.###..#.",
+      ".#......#.",
+      "#........#",
+      ".########."
+    ],
+    person: [
+      "..###..",
+      "..###..",
+      "...#...",
+      ".#####.",
+      "#.###.#",
+      "..#.#..",
+      "..#.#.."
+    ]
+  };
+
+  function draw(svg, rows) {
+    var h = rows.length, w = 0;
+    rows.forEach(function (r) { if (r.length > w) w = r.length; });
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) {
+        if (row[x] === "#" || row[x] === "s") {
+          var r = document.createElementNS(NS, "rect");
+          r.setAttribute("x", x); r.setAttribute("y", y);
+          r.setAttribute("width", 1); r.setAttribute("height", 1);
+          if (row[x] === "s") r.setAttribute("class", "s");
+          svg.appendChild(r);
+        }
+      }
+    });
+  }
+
+  // ลูกเต๋า 12×12 จุด 2×2 วางสมมาตร
+  var PIPS = {
+    1: [[5, 5]],
+    2: [[2, 2], [8, 8]],
+    3: [[2, 2], [5, 5], [8, 8]],
+    4: [[2, 2], [8, 2], [2, 8], [8, 8]],
+    5: [[2, 2], [8, 2], [5, 5], [2, 8], [8, 8]],
+    6: [[2, 2], [8, 2], [2, 5], [8, 5], [2, 8], [8, 8]]
+  };
+  function dieRows(n) {
+    var g = [];
+    for (var y = 0; y < 12; y++) {
+      var row = "";
+      for (var x = 0; x < 12; x++) row += (x === 0 || y === 0 || x === 11 || y === 11) ? "#" : ".";
+      g.push(row.split(""));
+    }
+    PIPS[n].forEach(function (p) {
+      for (var dy = 0; dy < 2; dy++) for (var dx = 0; dx < 2; dx++) g[p[1] + dy][p[0] + dx] = "#";
+    });
+    return g.map(function (r) { return r.join(""); });
+  }
+  function dieSvg(n, size, label) {
+    var s = document.createElementNS(NS, "svg");
+    s.setAttribute("class", "px");
+    s.setAttribute("width", size); s.setAttribute("height", size);
+    if (label) { s.setAttribute("role", "img"); s.setAttribute("aria-label", "ลูกเต๋าหน้า " + n); }
+    else s.setAttribute("aria-hidden", "true");
+    draw(s, dieRows(n));
+    return s;
+  }
+
+  draw(document.getElementById("yamaCover"), SPRITES.yama);
+  document.querySelectorAll("svg[data-sprite]").forEach(function (s) {
+    draw(s, SPRITES[s.getAttribute("data-sprite")]);
+  });
+  document.querySelectorAll("[data-die]").forEach(function (el) {
+    el.appendChild(dieSvg(+el.getAttribute("data-die"), el.closest(".idea") ? 64 : 40));
+  });
+  [6, 6, 6, 1, 3].forEach(function (n) {
+    document.getElementById("coverDice").appendChild(dieSvg(n, 40));
+  });
+
+  // แผนภาพ seed: แถว a กับ b หน้าเต๋าเหมือนกัน แถว c ต่าง
+  var same = [3, 5, 5, 2, 6], diff = [1, 4, 6, 6, 2];
+  [["a", same], ["b", same], ["c", diff]].forEach(function (pair) {
+    var row = document.querySelector('#seedFig [data-row="' + pair[0] + '"]');
+    var anchor = row.querySelector(".ok, .bad");
+    pair[1].forEach(function (n) { row.insertBefore(dieSvg(n, 32, true), anchor); });
+  });
+
+  // สลับธีม: เขียนทับ data-theme บน root (จำไว้ในเครื่องนี้ถ้าทำได้)
+  var root = document.documentElement, btn = document.getElementById("themeBtn");
+  try { var saved = localStorage.getItem("yom-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  btn.addEventListener("click", function () {
+    var cur = root.getAttribute("data-theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("yom-theme", next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

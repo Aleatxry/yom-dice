@@ -1,0 +1,25 @@
+{
+  "name": "พระหน้าหก (Six-Faced Amulet)",
+  "description": "เครื่องรางจากเกม ทอยชะตา พญายม: ลูกหน้า 6 +6 แต้มต่อลูก\nDice showing 6: +6 points each",
+  "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/4.svg",
+  "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "ความหายาก",
+      "value": "ธรรมดา"
+    },
+    {
+      "trait_type": "Ability",
+      "value": "Dice showing 6: +6 points each"
+    }
+  ],
+  "properties": {
+    "charm_id": 4,
+    "rarity": "common",
+    "art": "placeholder"
+  }
+}

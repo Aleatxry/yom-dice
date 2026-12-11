@@ -1,0 +1,16 @@
+{
+  "_note": "แหล่งข้อมูลเดียวของเครื่องราง 10 ชนิด (Token ID 1–10) ตาม CLAUDE.md ห้ามแก้กติกาเองถ้าไม่ได้สั่ง",
+  "rarityOdds": { "common": 70, "rare": 25, "legendary": 5 },
+  "charms": [
+    { "id": 1, "name": "ตะกรุดเลขคู่", "nameEn": "Even Takrut", "rarity": "common", "ability": "ลูกหน้าคู่ +3 แต้มต่อลูก", "abilityEn": "Even-faced dice: +3 points each" },
+    { "id": 2, "name": "เบี้ยแก้", "nameEn": "Cowrie Charm", "rarity": "common", "ability": "ทอยใหม่ +1 ครั้งต่อมือ", "abilityEn": "+1 reroll per hand" },
+    { "id": 3, "name": "ผ้ายันต์", "nameEn": "Yantra Cloth", "rarity": "common", "ability": "มือคู่/สองคู่ ตัวคูณ +1", "abilityEn": "Pair / Two Pair: +1 multiplier" },
+    { "id": 4, "name": "พระหน้าหก", "nameEn": "Six-Faced Amulet", "rarity": "common", "ability": "ลูกหน้า 6 +6 แต้มต่อลูก", "abilityEn": "Dice showing 6: +6 points each" },
+    { "id": 5, "name": "ลูกประคำ", "nameEn": "Prayer Beads", "rarity": "common", "ability": "มือ +1 ต่อด่าน", "abilityEn": "+1 hand per stage" },
+    { "id": 6, "name": "แมวดำ", "nameEn": "Black Cat", "rarity": "rare", "ability": "ลูกหน้า 1 ให้ตัวคูณ +1 ต่อลูก (ใช้ไม่ได้ในด่านบอส)", "abilityEn": "Dice showing 1: +1 multiplier each (not in boss stages)" },
+    { "id": 7, "name": "ไม้เท้ายมบาล", "nameEn": "Warden's Staff", "rarity": "rare", "ability": "มือตองขึ้นไป ตัวคูณ ×1.5", "abilityEn": "Three of a Kind or better: multiplier ×1.5" },
+    { "id": 8, "name": "เข็มทิศเรียง", "nameEn": "Straight Compass", "rarity": "rare", "ability": "มือเรียงเล็ก/ใหญ่ แต้มฐาน +60", "abilityEn": "Small / Large Straight: +60 base points" },
+    { "id": 9, "name": "ตาชั่งพญายม", "nameEn": "Scales of Phaya Yom", "rarity": "legendary", "ability": "มือสุดท้ายของด่าน ตัวคูณ ×2", "abilityEn": "Last hand of a stage: multiplier ×2" },
+    { "id": 10, "name": "ดวงใจคืนชีพ", "nameEn": "Heart of Return", "rarity": "legendary", "ability": "แพ้แล้วรอด 1 ครั้งต่อรอบ กลับด่านเดิมพร้อม 1 มือ", "abilityEn": "Survive one loss per run: return to the same stage with 1 hand" }
+  ]
+}

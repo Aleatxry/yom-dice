@@ -1,0 +1,25 @@
+{
+  "name": "แมวดำ (Black Cat)",
+  "description": "เครื่องรางจากเกม ทอยชะตา พญายม: ลูกหน้า 1 ให้ตัวคูณ +1 ต่อลูก (ใช้ไม่ได้ในด่านบอส)\nDice showing 1: +1 multiplier each (not in boss stages)",
+  "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/6.svg",
+  "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Rare"
+    },
+    {
+      "trait_type": "ความหายาก",
+      "value": "หายาก"
+    },
+    {
+      "trait_type": "Ability",
+      "value": "Dice showing 1: +1 multiplier each (not in boss stages)"
+    }
+  ],
+  "properties": {
+    "charm_id": 6,
+    "rarity": "rare",
+    "art": "placeholder"
+  }
+}

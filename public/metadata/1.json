@@ -1,0 +1,25 @@
+{
+  "name": "ตะกรุดเลขคู่ (Even Takrut)",
+  "description": "เครื่องรางจากเกม ทอยชะตา พญายม: ลูกหน้าคู่ +3 แต้มต่อลูก\nEven-faced dice: +3 points each",
+  "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/1.svg",
+  "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "ความหายาก",
+      "value": "ธรรมดา"
+    },
+    {
+      "trait_type": "Ability",
+      "value": "Even-faced dice: +3 points each"
+    }
+  ],
+  "properties": {
+    "charm_id": 1,
+    "rarity": "common",
+    "art": "placeholder"
+  }
+}

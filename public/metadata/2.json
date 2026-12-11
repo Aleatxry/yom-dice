@@ -1,0 +1,25 @@
+{
+  "name": "เบี้ยแก้ (Cowrie Charm)",
+  "description": "เครื่องรางจากเกม ทอยชะตา พญายม: ทอยใหม่ +1 ครั้งต่อมือ\n+1 reroll per hand",
+  "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/2.svg",
+  "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "ความหายาก",
+      "value": "ธรรมดา"
+    },
+    {
+      "trait_type": "Ability",
+      "value": "+1 reroll per hand"
+    }
+  ],
+  "properties": {
+    "charm_id": 2,
+    "rarity": "common",
+    "art": "placeholder"
+  }
+}

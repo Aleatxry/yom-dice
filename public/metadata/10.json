@@ -1,0 +1,25 @@
+{
+  "name": "ดวงใจคืนชีพ (Heart of Return)",
+  "description": "เครื่องรางจากเกม ทอยชะตา พญายม: แพ้แล้วรอด 1 ครั้งต่อรอบ กลับด่านเดิมพร้อม 1 มือ\nSurvive one loss per run: return to the same stage with 1 hand",
+  "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/10.svg",
+  "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Legendary"
+    },
+    {
+      "trait_type": "ความหายาก",
+      "value": "ตำนาน"
+    },
+    {
+      "trait_type": "Ability",
+      "value": "Survive one loss per run: return to the same stage with 1 hand"
+    }
+  ],
+  "properties": {
+    "charm_id": 10,
+    "rarity": "legendary",
+    "art": "placeholder"
+  }
+}

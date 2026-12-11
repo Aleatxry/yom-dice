@@ -1,0 +1,25 @@
+{
+  "name": "ผ้ายันต์ (Yantra Cloth)",
+  "description": "เครื่องรางจากเกม ทอยชะตา พญายม: มือคู่/สองคู่ ตัวคูณ +1\nPair / Two Pair: +1 multiplier",
+  "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/3.svg",
+  "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "ความหายาก",
+      "value": "ธรรมดา"
+    },
+    {
+      "trait_type": "Ability",
+      "value": "Pair / Two Pair: +1 multiplier"
+    }
+  ],
+  "properties": {
+    "charm_id": 3,
+    "rarity": "common",
+    "art": "placeholder"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "yom-dice",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "metadata": "node scripts/gen-metadata.mjs",
+    "test": "node --test scripts/*.test.mjs"
+  }
+}

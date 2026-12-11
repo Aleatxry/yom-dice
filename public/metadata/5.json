@@ -1,0 +1,25 @@
+{
+  "name": "ลูกประคำ (Prayer Beads)",
+  "description": "เครื่องรางจากเกม ทอยชะตา พญายม: มือ +1 ต่อด่าน\n+1 hand per stage",
+  "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/5.svg",
+  "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
+  "attributes": [
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "ความหายาก",
+      "value": "ธรรมดา"
+    },
+    {
+      "trait_type": "Ability",
+      "value": "+1 hand per stage"
+    }
+  ],
+  "properties": {
+    "charm_id": 5,
+    "rarity": "common",
+    "art": "placeholder"
+  }
+}

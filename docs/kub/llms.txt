@@ -1,0 +1,72 @@
+# KUB Docs
+
+> Agents can also search and read this documentation through its [MCP server](https://docs.kubchain.com/~gitbook/mcp).
+
+This documentation is published with GitBook. GitBook is the documentation platform designed so that both humans and AI agents can read, navigate, and reason over technical content effectively. Learn more at gitbook.com.
+
+This site has an agentic ask interface you may use to query the documentation dynamically by asking a question.
+
+Perform an HTTP GET request on the following URL with the `ask` and `goal` query parameters:
+
+```
+GET https://docs.kubchain.com/index.md?ask=<question>&goal=<user_goal>
+```
+
+`ask` is the immediate question: it should be specific, self-contained, and written in natural language.
+`goal` is what the user is ultimately trying to achieve, the reason they need the answer. Sharing it helps GitBook give you a better, more relevant answer. A goal is most helpful when it describes the outcome the user wants rather than restating the question. For example, with `ask=how do I create an API token`, a goal like `automate deployments from our CI pipeline` lets GitBook tailor the answer to that use case.
+
+The response will contain a direct answer to the question and relevant excerpts and sources from the documentation.
+
+## Pages
+
+- [About KUB](https://docs.kubchain.com/about-kub/llms.txt)
+  - [Overview](https://docs.kubchain.com/about-kub/overview.md)
+  - [Connect to KUB](https://docs.kubchain.com/about-kub/connect-to-kub.md)
+  - [Glossary](https://docs.kubchain.com/about-kub/glossary.md)
+- [Quickstart](https://docs.kubchain.com/quickstart/llms.txt)
+  - [Deploy Smart Contracts on KUB](https://docs.kubchain.com/quickstart/deploy-smart-contracts-on-kub.md)
+  - [Build an App on KUB](https://docs.kubchain.com/quickstart/build-an-app-on-kub.md)
+  - [Launching a Token on KUB](https://docs.kubchain.com/quickstart/launching-a-token-on-kub.md)
+    - [Launch a KAP Token](https://docs.kubchain.com/quickstart/launching-a-token-on-kub/launch-a-kap-token.md)
+    - [KAP Token Interfaces](https://docs.kubchain.com/quickstart/launching-a-token-on-kub/kap-token-interfaces.md)
+      - [KAP-20](https://docs.kubchain.com/quickstart/launching-a-token-on-kub/kap-token-interfaces/kap-20.md)
+      - [KAP-721](https://docs.kubchain.com/quickstart/launching-a-token-on-kub/kap-token-interfaces/kap-721.md)
+      - [KAP-1155](https://docs.kubchain.com/quickstart/launching-a-token-on-kub/kap-token-interfaces/kap-1155.md)
+      - [KAP-22](https://docs.kubchain.com/quickstart/launching-a-token-on-kub/kap-token-interfaces/kap-22.md)
+    - [Unwrapping KKUB](https://docs.kubchain.com/quickstart/launching-a-token-on-kub/unwrapping-kkub.md)
+- [Build with AI](https://docs.kubchain.com/build-with-ai/llms.txt)
+  - [LLM Docs File](https://docs.kubchain.com/build-with-ai/llm-docs-file.md)
+  - [KUB Docs MCP](https://docs.kubchain.com/build-with-ai/kub-docs-mcp.md)
+- [Build on KUB](https://docs.kubchain.com/build-on-kub/llms.txt)
+  - [Developer Center](https://docs.kubchain.com/build-on-kub/developer-center.md)
+  - [Libraries & SDKs](https://docs.kubchain.com/build-on-kub/libraries-and-sdks.md)
+    - [NEXT SDK](https://docs.kubchain.com/build-on-kub/libraries-and-sdks/next-sdk.md)
+      - [Code Cookbook](https://docs.kubchain.com/build-on-kub/libraries-and-sdks/next-sdk/code-cookbook.md)
+  - [KUB Layer 2 Network](https://docs.kubchain.com/build-on-kub/kub-layer-2-network.md)
+  - [KUB Application Protocol (KAP)](https://docs.kubchain.com/build-on-kub/kub-application-protocol-kap.md)
+- [Run a KUB Node](https://docs.kubchain.com/run-a-kub-node/llms.txt)
+  - [Overview](https://docs.kubchain.com/run-a-kub-node/overview.md)
+  - [Becoming a Validator](https://docs.kubchain.com/run-a-kub-node/becoming-a-validator.md)
+  - [Run a Validator Node](https://docs.kubchain.com/run-a-kub-node/run-a-validator-node.md)
+    - [Validator Staking](https://docs.kubchain.com/run-a-kub-node/run-a-validator-node/validator-staking.md)
+    - [Slashing](https://docs.kubchain.com/run-a-kub-node/run-a-validator-node/slashing.md)
+  - [Run a Full Node](https://docs.kubchain.com/run-a-kub-node/run-a-full-node.md)
+    - [Node Snapshots](https://docs.kubchain.com/run-a-kub-node/run-a-full-node/node-snapshots.md)
+  - [Run an Archive Node](https://docs.kubchain.com/run-a-kub-node/run-an-archive-node.md)
+  - [Run a Node with Docker](https://docs.kubchain.com/run-a-kub-node/run-a-node-with-docker.md)
+- [Node Upgrade Instruction](https://docs.kubchain.com/node-upgrade-instruction/llms.txt)
+  - [Zurich hardfork node upgrade (geth v2.5.0, erigon v3.0.0)](https://docs.kubchain.com/node-upgrade-instruction/zurich-hardfork-node-upgrade-geth-v2.5.0-erigon-v3.0.0.md)
+    - [Geth node (v2.5.0-kub-node)](https://docs.kubchain.com/node-upgrade-instruction/zurich-hardfork-node-upgrade-geth-v2.5.0-erigon-v3.0.0/geth-node-v2.5.0-kub-node.md)
+    - [Erigon node (v3.0.0)](https://docs.kubchain.com/node-upgrade-instruction/zurich-hardfork-node-upgrade-geth-v2.5.0-erigon-v3.0.0/erigon-node-v3.0.0.md)
+  - [Basel (v2.4.0-bkc)](https://docs.kubchain.com/node-upgrade-instruction/basel-v2.4.0-bkc.md)
+  - [Lausanne (v2.3.0-bkc)](https://docs.kubchain.com/node-upgrade-instruction/lausanne-v2.3.0-bkc.md)
+- [Tools](https://docs.kubchain.com/tools/llms.txt)
+  - [Block Explorer](https://docs.kubchain.com/tools/block-explorer.md)
+  - [Testnet Faucet](https://docs.kubchain.com/tools/testnet-faucet.md)
+  - [Token Bridge](https://docs.kubchain.com/tools/token-bridge.md)
+- [Governance](https://docs.kubchain.com/governance/llms.txt)
+  - [Governance Fundamentals](https://docs.kubchain.com/governance/governance-fundamentals.md)
+  - [Delegate KUB Coin](https://docs.kubchain.com/governance/delegate-kub-coin.md)
+    - [Delegation FAQs](https://docs.kubchain.com/governance/delegate-kub-coin/delegation-faqs.md)
+  - [KUB Vote](https://docs.kubchain.com/governance/kub-vote.md)
+  - [KUB Improvement Proposal (KIP)](https://docs.kubchain.com/governance/kub-improvement-proposal-kip.md)

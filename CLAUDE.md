@@ -114,14 +114,16 @@ contracts/src/Charms.sol (ERC-1155) บน KUB
 
 - ERC-1155 (OpenZeppelin **5.0.2**) Token ID 1–10
 - `uri(id)` คืน `{baseURI}{id}.json` แบบเลขฐานสิบ, `setBaseURI()` เฉพาะเจ้าของ
-- `claim(bytes32 runId, uint256 tokenId, uint256 score, bytes sig)` mint 1 ชิ้นให้ `msg.sender`
+- `claim(bytes32 runId, uint256 tokenId, uint256 score, bytes sig)` mint 1 ชิ้นให้ `msg.sender` (ผู้เล่นจ่าย gas เอง)
+- `claimFor(address player, ...)` ใครส่งก็ได้ แต่ NFT ไปเข้า `player` ในลายเซ็นเสมอ → **backend จ่าย gas แทนผู้เล่นที่ไม่มี KUB** (Mainnet ไม่มี gasless/paymaster ตาม kit)
+- ความเสี่ยงที่ยังไม่ได้ทดสอบ: ERC-1155 mint ให้ wallet ที่เป็น contract (เช่น KUB Wallet smart account) จะ revert ถ้า wallet นั้นไม่รองรับ `onERC1155Received` ต้องลองบน Mainnet ด้วย KUB Wallet จริง
 - ลายเซ็นเป็น **EIP-712** domain `{name: "Charms", version: "1", chainId, verifyingContract}`
   type `Claim(address player, bytes32 runId, uint256 tokenId, uint256 score)` โดย `player` ต้องเท่ากับ `msg.sender`
   (ผูก chainId + address ของ contract ไว้ ลายเซ็นจาก Testnet เลยเอาไปใช้บน Mainnet ไม่ได้)
 - `claimed[runId]` กัน mint ซ้ำ, `setSigner()` เฉพาะเจ้าของ
 - event `Claimed(player, tokenId, score, runId)` (score อยู่ในลายเซ็น จึงปลอมขึ้นตารางอันดับไม่ได้)
 - แผนสำรอง `setDailyLimit(bool)` เฉพาะเจ้าของ: เปิดแล้ว wallet ละ 1 ชิ้นต่อวัน (UTC) ค่าเริ่มต้นปิด
-- เทส 18 ข้อใน `contracts/test/Charms.test.js`
+- เทส 23 ข้อใน `contracts/test/Charms.test.js`
 
 ### Backend `api/claim`
 
@@ -175,6 +177,10 @@ HANDOFF.md    สถานะล่าสุด + ขั้นต่อไป
 - KUB Wallet บน WalletConnect ไม่มี chain 25925 → ทดสอบ Testnet ด้วย MetaMask
 - Reown AppKit มี KUB ในตัว: `import { bitkub } from '@reown/appkit/networks'`
 - คู่มือให้ AI อ่านก่อนเขียนโค้ด chain: https://builder-hub-three.vercel.app/kits/privy-kub.md, kub-wallet-solana.md, kublerx-swap.md, durian-entropy.md, kub-wallet-connect.md, defi-kap20-launchpad.md, tougue-wallet-kit.md (prefix เดียวกัน)
+- kit ทั้งหมดเก็บสำเนาไว้ที่ `docs/kub/kits/` (2026-12-11)
+- USDT บน KUB ตาม kit: `0x21CdC3706B8C7B1836Df0E533Dd884069521350B` **6 decimals** แต่ address ทางการ**ประกาศวันงาน** ต้องเช็กอีกรอบ มี token ปลอมชื่อ USDT บน KubScan ด้วย, approve ต้องตั้งเป็น 0 ก่อนถ้ามีค่าเดิม, `transfer`/`approve` ไม่คืน bool
+- ไม่ใช้ Durian Entropy: SDK ลิขสิทธิ์ปิด ห้ามใส่ repo สาธารณะ, ~0.016 KUB/ครั้ง, ไม่ใช่ VRF
+- รางวัลตามหน้า Builder Hub: 10,000 / 6,000 / 4,000 บาท + ElevenLabs
 - KUB Docs MCP: ติดตั้งแล้วใน Claude Code ชื่อ `kub-docs` (local scope ของโปรเจกต์นี้) ถามเรื่อง KUB ผ่าน MCP นี้ก่อนเดา
 - docs ทางการเก็บไว้ใน `docs/kub/llms.txt` (สารบัญ) และ `docs/kub/llms-full.txt` (snapshot 2026-12-11) ใช้ grep หาได้
 - docs ทางการแนะนำ `paris` แต่เราใช้ `istanbul` ตาม kit เพราะเก่ากว่าจึงปลอดภัยกว่า (ทั้งสองไม่มี PUSH0) และ RPC Testnet ใน docs (`rpc-testnet.kubchain.io`) ใช้ไม่ได้จริง ทดสอบแล้ว 2026-12-11 ให้ใช้ `rpc-testnet.bitkubchain.io`

@@ -136,6 +136,64 @@ describe("Charms", function () {
     });
   });
 
+  describe("claimFor (backend pays gas)", function () {
+    it("a relayer can submit the claim and the charm goes to the signed player", async function () {
+      const { charms, backend, player, other: relayer } = await loadFixture(deploy);
+      const c = { player: player.address, runId: runId(1), tokenId: 7, score: 1500 };
+      const sig = await signClaim(backend, charms, c);
+
+      await expect(charms.connect(relayer).claimFor(c.player, c.runId, c.tokenId, c.score, sig))
+        .to.emit(charms, "Claimed")
+        .withArgs(player.address, 7, 1500, c.runId);
+      expect(await charms.balanceOf(player.address, 7)).to.equal(1);
+      expect(await charms.balanceOf(relayer.address, 7)).to.equal(0);
+    });
+
+    it("a relayer cannot redirect the charm to another wallet", async function () {
+      const { charms, backend, player, other: relayer } = await loadFixture(deploy);
+      const c = { player: player.address, runId: runId(1), tokenId: 7, score: 1500 };
+      const sig = await signClaim(backend, charms, c);
+
+      await expect(
+        charms.connect(relayer).claimFor(relayer.address, c.runId, c.tokenId, c.score, sig)
+      ).to.be.revertedWithCustomError(charms, "InvalidSignature");
+    });
+
+    it("claim and claimFor share the same runId guard", async function () {
+      const { charms, backend, player, other: relayer } = await loadFixture(deploy);
+      const c = { player: player.address, runId: runId(1), tokenId: 2, score: 10 };
+      const sig = await signClaim(backend, charms, c);
+      await charms.connect(relayer).claimFor(c.player, c.runId, c.tokenId, c.score, sig);
+
+      await expect(charms.connect(player).claim(c.runId, c.tokenId, c.score, sig))
+        .to.be.revertedWithCustomError(charms, "AlreadyClaimed")
+        .withArgs(c.runId);
+    });
+
+    it("daily limit counts the player, not the relayer", async function () {
+      const { charms, owner, backend, player, other: relayer } = await loadFixture(deploy);
+      await charms.connect(owner).setDailyLimit(true);
+      const [, , , , player2] = await ethers.getSigners();
+
+      const send = async (who, n) => {
+        const c = { player: who.address, runId: runId(n), tokenId: 1, score: 1 };
+        return charms
+          .connect(relayer)
+          .claimFor(c.player, c.runId, c.tokenId, c.score, await signClaim(backend, charms, c));
+      };
+      await send(player, 1);
+      await send(player2, 2); // relayer ส่งให้คนอื่นได้ในวันเดียวกัน
+      await expect(send(player, 3)).to.be.revertedWithCustomError(charms, "DailyLimitReached").withArgs(player.address);
+    });
+
+    it("rejects the zero address as player", async function () {
+      const { charms, other: relayer } = await loadFixture(deploy);
+      await expect(
+        charms.connect(relayer).claimFor(ethers.ZeroAddress, runId(1), 1, 1, "0x")
+      ).to.be.revertedWithCustomError(charms, "ZeroAddress");
+    });
+  });
+
   describe("setSigner", function () {
     it("only the owner can change the signer", async function () {
       const { charms, player, other } = await loadFixture(deploy);

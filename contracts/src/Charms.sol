@@ -54,30 +54,43 @@ contract Charms is ERC1155, Ownable, EIP712 {
         emit SignerChanged(address(0), initialSigner);
     }
 
-    /// @notice mint เครื่องราง 1 ชิ้นให้ผู้เรียก ถ้าลายเซ็นของ signer ถูกต้อง
+    /// @notice ผู้เล่น mint ให้ตัวเอง (ผู้เล่นจ่าย gas เอง)
     /// @param runId   รหัสรอบเล่น (ไม่ซ้ำกัน)
     /// @param tokenId เครื่องรางที่ backend สุ่มให้ (1–10)
     /// @param score   แต้มรวมของรอบ (ไว้ทำตารางอันดับจาก event)
     /// @param sig     ลายเซ็น EIP-712 ของ signer บน Claim(player=msg.sender, runId, tokenId, score)
     function claim(bytes32 runId, uint256 tokenId, uint256 score, bytes calldata sig) external {
+        _claim(msg.sender, runId, tokenId, score, sig);
+    }
+
+    /// @notice ใครส่งธุรกรรมก็ได้ (เช่น backend จ่าย gas แทนผู้เล่นที่ไม่มี KUB)
+    ///         แต่ NFT ไปเข้า `player` ที่อยู่ในลายเซ็นเสมอ คนส่งเปลี่ยนผู้รับไม่ได้
+    function claimFor(address player, bytes32 runId, uint256 tokenId, uint256 score, bytes calldata sig)
+        external
+    {
+        if (player == address(0)) revert ZeroAddress();
+        _claim(player, runId, tokenId, score, sig);
+    }
+
+    function _claim(address player, bytes32 runId, uint256 tokenId, uint256 score, bytes calldata sig) private {
         if (tokenId < MIN_TOKEN_ID || tokenId > MAX_TOKEN_ID) revert InvalidTokenId(tokenId);
         if (claimed[runId]) revert AlreadyClaimed(runId);
 
         bytes32 digest = _hashTypedDataV4(
-            keccak256(abi.encode(CLAIM_TYPEHASH, msg.sender, runId, tokenId, score))
+            keccak256(abi.encode(CLAIM_TYPEHASH, player, runId, tokenId, score))
         );
         (address recovered, ECDSA.RecoverError err,) = ECDSA.tryRecover(digest, sig);
         if (err != ECDSA.RecoverError.NoError || recovered != signer) revert InvalidSignature();
 
         if (dailyLimitEnabled) {
             uint256 todayPlusOne = block.timestamp / 1 days + 1;
-            if (lastClaimDayPlusOne[msg.sender] == todayPlusOne) revert DailyLimitReached(msg.sender);
-            lastClaimDayPlusOne[msg.sender] = todayPlusOne;
+            if (lastClaimDayPlusOne[player] == todayPlusOne) revert DailyLimitReached(player);
+            lastClaimDayPlusOne[player] = todayPlusOne;
         }
 
         claimed[runId] = true;
-        _mint(msg.sender, tokenId, 1, "");
-        emit Claimed(msg.sender, tokenId, score, runId);
+        _mint(player, tokenId, 1, "");
+        emit Claimed(player, tokenId, score, runId);
     }
 
     /// @notice ลิงก์ metadata แบบเลขฐานสิบ เช่น {base}3.json (ไม่ใช้ {id} แบบ hex 64 ตัว)

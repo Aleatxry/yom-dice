@@ -3,7 +3,7 @@
 อัปเดตล่าสุด 2026-12-11
 
 ## เสร็จแล้ว
-- repo `~/yom-dice` (git init แล้ว ยังไม่มี remote)
+- repo `~/yom-dice` (private repo github.com/Aleatxry/yom-dice)
 - `contracts/`: Hardhat 2.30 + toolbox 5 + OpenZeppelin 5.0.2, evm istanbul
 - `Charms.sol` + เทส 18 ข้อผ่าน, `npm run check` ไม่เจอ opcode ต้องห้าม (runtime 8,250 bytes)
 - `scripts/deploy.js` ส่งแบบ legacy + gasPrice จาก RPC, กันใช้ deployer = signer

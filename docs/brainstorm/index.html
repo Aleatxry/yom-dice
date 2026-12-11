@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>สมุดคิดกติกา ทอยชะตา พญายม</title>
-<meta name="claude:search" content="สมุดภาพสำหรับทีมใช้ระดมความคิดกติกาใหม่ของเกมทอยเต๋า ทอยชะตา พญายม ก่อนงานแข่งเกมบน KUB Chain รวบรวมข้อจำกัดจากงานแข่ง blockchain ระบบกันโกง และเวลากับทีม พร้อมคำถามที่กติกาใหม่ต้องตอบ หน้าตาเป็นสมุดขาวดำภาพ pixel art แบบเกมย้อนยุค">
+<meta name="claude:search" content="สมุดภาพสำหรับทีมใช้ระดมความคิดกติกาใหม่ของเกมทอยเต๋า ทอยชะตา พญายม ก่อนงานแข่งเกมบน KUB Chain รวบรวมข้อจำกัดจากงานแข่ง blockchain ระบบกันโกง และเวลากับทีม พร้อมคำถามที่กติกาใหม่ต้องตอบ และข้อเสนอกติกาฉบับร่างพร้อมผลจำลองโอกาสชนะ สูตรคิดแต้ม และตัวสุ่มเลขสำหรับ GameMaker หน้าตาเป็นสมุดขาวดำภาพ pixel art แบบเกมย้อนยุค">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Silkscreen&display=swap" rel="stylesheet">
@@ -158,6 +158,48 @@ section { padding: 44px 0 8px; }
 .keep .free h3 { color: var(--ink); }
 .keep .lock h3 { color: var(--seal); }
 
+/* proposal */
+.draft { border: 3px solid var(--ink); padding: 14px 18px; display: flex; gap: 14px; align-items: center; margin-bottom: 22px; background: var(--card); }
+.draft .stamp { font-family: var(--font-display); font-size: 13px; color: var(--seal); border: 2px solid var(--seal); padding: 4px 10px; transform: rotate(-4deg); white-space: nowrap; }
+.draft p { font-size: 15px; }
+h3.sub { font-size: 20px; margin: 34px 0 12px; }
+.stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.stg { border: 2px solid var(--ink); background: var(--card); padding: 18px; display: grid; gap: 8px; justify-items: start; }
+.stg .n { font-family: var(--font-display); font-size: 13px; }
+.stg h4 { margin: 0; font-size: 18px; }
+.stg .target { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stg .target small { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
+.stg .curse { font-size: 15px; }
+.stg .curse b { color: var(--seal); }
+.rules { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 16px; max-width: 70ch; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--rule); vertical-align: top; }
+th { font-weight: 700; border-bottom-color: var(--ink); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl { overflow-x: auto; background: var(--card); border: 2px solid var(--ink); padding: 6px 10px; }
+.phase { font-size: 13px; font-weight: 600; border: 2px solid currentColor; padding: 0 6px; white-space: nowrap; }
+.chg { font-size: 13px; font-weight: 700; color: var(--seal); white-space: nowrap; }
+.formula { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; }
+.formula .f { border: 2px solid var(--ink); padding: 6px 10px; background: var(--card); }
+.formula .f b { display: block; font-family: var(--font-display); font-size: 12px; }
+.formula .op { font-family: var(--font-display); font-size: 18px; }
+.example { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+.example .faces { display: flex; gap: 6px; flex-wrap: wrap; }
+.calc { font-variant-numeric: tabular-nums; font-size: 15px; display: grid; gap: 4px; }
+.calc .tot { font-weight: 700; font-size: 18px; border-top: 2px solid var(--ink); padding-top: 6px; margin-top: 4px; }
+.bars { display: grid; gap: 10px; }
+.brow { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 52px; gap: 12px; align-items: center; font-size: 15px; }
+.btrack { height: 22px; border: 2px solid var(--ink); background: var(--paper); }
+.bfill { height: 100%; background: var(--ink); }
+.brow.warn .bfill { background: var(--seal); }
+.brow .pct { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+pre { background: var(--card); border: 2px solid var(--ink); padding: 14px; overflow-x: auto; font-size: 13px; line-height: 1.55; margin: 0; }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two > div { min-width: 0; display: grid; gap: 8px; align-content: start; }
+.two .lbl { font-weight: 600; font-size: 15px; }
+@media (max-width: 640px) { .two, .example { grid-template-columns: 1fr; } .brow { grid-template-columns: 1fr 52px; } .brow .btrack { grid-column: 1 / -1; grid-row: 2; } }
+
 footer { margin-top: 56px; padding-top: 16px; border-top: 2px solid var(--ink); font-size: 13px; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
 @media (max-width: 560px) {
@@ -184,7 +226,7 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 2px solid var(--ink); 
     <div>
       <h1>สมุดคิดกติกาใหม่<br>ทอยชะตา พญายม</h1>
       <div class="en">AI ARCADE 2026 · KUB CHAIN · 15.12.2569</div>
-      <p>เล่มนี้รวบรวมข้อจำกัดที่กติกาใหม่ต้องอยู่ในกรอบ และคำถามที่ต้องตอบให้ชัดก่อนเริ่มเขียนโค้ด ใช้ประกอบตอนทีมระดมความคิด อ่านเสร็จแล้วค่อยร่างกติกา</p>
+      <p>เล่มนี้รวบรวมข้อจำกัดที่กติกาใหม่ต้องอยู่ในกรอบ และคำถามที่ต้องตอบให้ชัดก่อนเริ่มเขียนโค้ด ใช้ประกอบตอนทีมระดมความคิด อ่านเสร็จแล้วค่อยร่างกติกา ถ้าอยากดูข้อเสนอกติกาฉบับเต็มพร้อมผลจำลอง ข้ามไป<a href="#proposal" style="color:inherit">บท 09</a>ได้เลย</p>
       <div class="dice-row" id="coverDice" aria-hidden="true"></div>
     </div>
   </header>
@@ -364,7 +406,7 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 2px solid var(--ink); 
           <h3>B · บอสแต่ละด่านมีคำสาปของตัวเอง</h3>
           <p>แต่ละด่านมีกติกาพิเศษ 1 ข้อ เช่น "หน้า 1 ไม่นับ", "ทอยใหม่ได้แค่ครั้งเดียว", "ล็อกลูกได้แค่ 2 ลูก" ทำให้ทั้ง 3 ด่านเล่นต่างกัน</p>
           <ul><li>เครื่องรางบางชิ้นใช้ลบคำสาปได้ ทำให้มีเหตุผลที่ต้องเลือกพกชิ้นไหน</li><li>คนออกแบบวาดบอสแค่ 3 ตัว</li></ul>
-          <div class="fit"><span>Gate 1 พอได้</span><span>Gate 2 ✓</span><span>Gate 3 ✓ NFT มีหน้าที่ชัดขึ้น</span></div>
+          <div class="fit"><span>Gate 1 พอได้</span><span>Gate 2 ✓</span><span>Gate 3 ✓ NFT มีหน้าที่ชัดขึ้น</span><span>→ ใช้ในบท 09</span></div>
         </div>
       </div>
       <div class="idea">
@@ -400,6 +442,215 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 2px solid var(--ink); 
           <li>ข้อมูลที่บันทึกบน chain: ผู้เล่น ชิ้นที่ได้ คะแนน รอบ</li>
           <li>เพิ่มธุรกรรมระหว่างเล่น</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section aria-labelledby="c9" id="proposal">
+    <div class="chap"><span class="no">09</span><h2 id="c9">ข้อเสนอกติกา v0.1</h2></div>
+    <div class="draft">
+      <span class="stamp">DRAFT</span>
+      <p>AI เสนอ ทีมยังไม่ได้เลือก ต่อยอดจาก Game Design Doc (8 ธ.ค.) และปรับตัวเลขตามผลจำลองเล่น 6,000 รอบต่อแบบ จุดที่ต่างจากเดิมมีป้าย <b style="color:var(--seal)">เปลี่ยน</b> กำกับไว้</p>
+    </div>
+
+    <h3 class="sub">ภาพรวม 1 รอบ</h3>
+    <div class="stages">
+      <div class="stg">
+        <span class="n">STAGE 1</span>
+        <svg class="px" data-sprite="person" width="40" height="40" aria-hidden="true"></svg>
+        <h4>ยมบาลเฝ้าประตู</h4>
+        <div class="target">300 <small>แต้ม · 4 มือ</small></div>
+        <div class="curse">คำสาป: ไม่มี (ด่านฝึกมือ)</div>
+      </div>
+      <div class="stg">
+        <span class="n">STAGE 2</span>
+        <svg class="px" data-sprite="link" width="40" height="40" aria-hidden="true"></svg>
+        <h4>นายนิรยบาล</h4>
+        <div class="target">500 <small>แต้ม · 4 มือ (เดิม 800)</small></div>
+        <div class="curse"><b>โซ่ตรวน:</b> ล็อกลูกได้ไม่เกิน 2 ลูก</div>
+        <span class="chg">เปลี่ยน: เพิ่มคำสาป ลดเป้า</span>
+      </div>
+      <div class="stg">
+        <span class="n">STAGE 3 · BOSS</span>
+        <svg class="px" data-sprite="yama" width="40" height="40" aria-hidden="true"></svg>
+        <h4>พญายม</h4>
+        <div class="target">1,000 <small>แต้ม · 4 มือ (เดิม 2,000)</small></div>
+        <div class="curse"><b>คำสาปพญายม:</b> หน้า 1 ไม่นับแต้มในผลรวม</div>
+        <span class="chg">เปลี่ยน: ลดเป้า</span>
+      </div>
+    </div>
+
+    <h3 class="sub">กติกาการเล่น</h3>
+    <ol class="rules">
+      <li>เริ่มรอบ เลือกพกเครื่องราง NFT ใน wallet เข้าเกมได้ 1 ชิ้น (หรือไม่พกก็ได้)</li>
+      <li>1 มือ: ทอยเต๋า 5 ลูก แตะล็อกลูกที่อยากเก็บ แล้วทอยลูกที่เหลือใหม่ได้ 2 ครั้ง กด "เล่นมือ" ได้ตลอด</li>
+      <li>แต้มของทุกมือในด่านบวกสะสมกัน <b>ถึงเป้าเมื่อไหร่ ผ่านด่านทันที</b> ไม่ต้องเล่นมือที่เหลือ ถ้าเล่นครบ 4 มือแล้วยังไม่ถึงเป้า ถือว่าแพ้</li>
+      <li>ถ้าลูกเต๋าเข้าได้หลายมือ เกมเลือกมือที่ได้แต้มสูงสุด (คิดรวมผลของเครื่องรางแล้ว)</li>
+      <li>คำสาปพญายมมีผลกับผลรวมหน้าเต๋าอย่างเดียว ไม่มีผลกับการจับมือ เช่น 1-1-1-4-5 ยังนับเป็นตอง แต่ผลรวมเหลือ 9</li>
+      <li>ผ่านด่าน 1 และ 2 ได้เลือกเครื่องรางชั่วคราว 1 จาก 3 ชิ้น ใช้ได้แค่รอบนี้ ถือได้สูงสุด 3 ชิ้น (NFT 1 + ชั่วคราว 2) <span class="chg">เปลี่ยน: เดิมเขียน 5 แต่ไม่มีทางถึง</span></li>
+      <li>ชนะพญายม → คืนชีพ และได้ mint เครื่องราง NFT 1 ชิ้น สุ่มความหายาก ธรรมดา 70% / หายาก 25% / ตำนาน 5%</li>
+    </ol>
+
+    <h3 class="sub">สูตรคิดแต้ม 1 มือ</h3>
+    <div class="formula" role="img" aria-label="สูตร: (ผลรวมหน้าเต๋า + แต้มฐาน + แต้มจากเครื่องราง) คูณ (ตัวคูณของมือ + ตัวคูณบวกจากเครื่องราง) คูณ ตัวคูณทวีจากเครื่องราง แล้วปัดเศษลง">
+      <span class="f"><b>ขั้น 1 · แต้ม</b>ผลรวมหน้าเต๋า + แต้มฐาน + แต้มจากเครื่องราง</span>
+      <span class="op">×</span>
+      <span class="f"><b>ขั้น 2 · ตัวคูณ</b>ตัวคูณของมือ + ตัวคูณบวกจากเครื่องราง</span>
+      <span class="op">×</span>
+      <span class="f"><b>ขั้น 3 · ทวี</b>×1.5 / ×2 จากเครื่องราง</span>
+      <span class="op">→</span>
+      <span class="f"><b>ขั้น 4</b>ปัดเศษลงครั้งเดียวตอนท้าย</span>
+    </div>
+    <p style="margin-top:12px;font-size:15px;color:var(--ink-soft)">ในขั้นเดียวกัน เครื่องรางชิ้นไหนคิดก่อนก็ได้ผลเท่ากัน เพราะในขั้นเดียวกันเป็นการบวกล้วนหรือคูณล้วน ฝั่ง GML กับ JS จึงไม่ต้องเรียงลำดับเครื่องรางให้ตรงกัน</p>
+
+    <div class="figure">
+      <div class="example">
+        <div class="faces" data-faces="6,6,6,2,2" aria-label="ลูกเต๋า 6 6 6 2 2"></div>
+        <div class="calc">
+          <span><b>ฟูลเฮาส์</b> พก พระหน้าหก + ไม้เท้ายมบาล</span>
+          <span>ขั้น 1: 22 + 40 + (6 × 3 ลูก) = 80</span>
+          <span>ขั้น 2: ตัวคูณมือ 4</span>
+          <span>ขั้น 3: ไม้เท้า ×1.5</span>
+          <span class="tot">80 × 4 × 1.5 = 480 แต้ม <small style="font-weight:400;color:var(--ink-soft)">(ถ้าไม่มีเครื่องราง ได้ 248)</small></span>
+        </div>
+      </div>
+      <div class="example" style="margin-top:20px">
+        <div class="faces" data-faces="1,1,1,4,5" aria-label="ลูกเต๋า 1 1 1 4 5"></div>
+        <div class="calc">
+          <span><b>ตอง ในด่านพญายม</b> หน้า 1 ไม่นับแต้ม</span>
+          <span>ขั้น 1: (0+0+0+4+5) + 30 = 39</span>
+          <span>ขั้น 2: ตัวคูณมือ 3 · ถ้าพกแมวดำ +1 ต่อหน้า 1 = 6</span>
+          <span class="tot">39 × 3 = 117 แต้ม · พกแมวดำ 39 × 6 = 234 แต้ม</span>
+        </div>
+      </div>
+      <p class="cap">ตัวเลขทั้งสองตัวอย่างคำนวณด้วยโค้ดจำลองแล้ว ผลตรงกัน</p>
+    </div>
+
+    <h3 class="sub">เครื่องราง 10 ชนิด (ระบุให้ชัดจนเขียนโค้ดได้)</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th class="num">ID</th><th>ชื่อ</th><th>ทำอะไร</th><th>ขั้น</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>ตะกรุดเลขคู่<br><small>ธรรมดา</small></td><td>ลูกหน้า 2, 4, 6 ได้ +3 แต้มต่อลูก</td><td><span class="phase">แต้ม</span></td></tr>
+          <tr><td class="num">2</td><td>เบี้ยแก้<br><small>ธรรมดา</small></td><td>ทอยใหม่ได้ 3 ครั้งต่อมือ (+1)</td><td><span class="phase">กติกา</span></td></tr>
+          <tr><td class="num">3</td><td>ผ้ายันต์<br><small>ธรรมดา</small></td><td>มือคู่หรือสองคู่ ตัวคูณ +1</td><td><span class="phase">+คูณ</span></td></tr>
+          <tr><td class="num">4</td><td>พระหน้าหก<br><small>ธรรมดา</small></td><td>ลูกหน้า 6 ได้ +6 แต้มต่อลูก</td><td><span class="phase">แต้ม</span></td></tr>
+          <tr><td class="num">5</td><td>ลูกประคำ<br><small>ธรรมดา</small></td><td>ทุกด่านได้ 5 มือ (+1)</td><td><span class="phase">กติกา</span></td></tr>
+          <tr><td class="num">6</td><td>แมวดำ<br><small>หายาก</small></td><td>ลูกหน้า 1 ให้ตัวคูณ +1 ต่อลูก <b>ใช้ได้ทุกด่าน รวมด่านพญายม</b><br><span class="chg">เปลี่ยน: เดิมใช้ในด่านบอสไม่ได้ ข้อเสนอนี้ให้แมวดำเป็นตัวแก้คำสาปพญายม</span></td><td><span class="phase">+คูณ</span></td></tr>
+          <tr><td class="num">7</td><td>ไม้เท้ายมบาล<br><small>หายาก</small></td><td>มือที่มีหน้าเดียวกันตั้งแต่ 3 ลูก (ตอง ฟูลเฮาส์ โฟร์ ยมราช) ×1.5<br><span class="chg">ระบุชัด: "ตองขึ้นไป" ไม่รวมมือเรียง</span></td><td><span class="phase">×ทวี</span></td></tr>
+          <tr><td class="num">8</td><td>เข็มทิศเรียง<br><small>หายาก</small></td><td>มือเรียงเล็กหรือเรียงใหญ่ +60 แต้ม</td><td><span class="phase">แต้ม</span></td></tr>
+          <tr><td class="num">9</td><td>ตาชั่งพญายม<br><small>ตำนาน</small></td><td>มือสุดท้ายของด่าน (มือที่ 4 หรือมือที่ 5 ถ้ามีลูกประคำ) ×2<br><span class="chg">ระบุชัด: ถ้าผ่านด่านก่อนถึงมือสุดท้าย ก็ไม่ได้ใช้</span></td><td><span class="phase">×ทวี</span></td></tr>
+          <tr><td class="num">10</td><td>ดวงใจคืนชีพ<br><small>ตำนาน</small></td><td>มือหมดแล้วยังไม่ถึงเป้า ได้มือเพิ่ม 1 มือ <b>แต้มที่ทำไว้ในด่านยังอยู่</b> ใช้ได้ 1 ครั้งต่อรอบ<br><span class="chg">ระบุชัด: เก็บแต้มเดิม</span></td><td><span class="phase">กติกา</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">การสุ่มและกันโกง</h3>
+    <ol class="rules">
+      <li><b>backend เป็นคนออก seed ตอนผู้เล่นกดเริ่มรอบ</b> seed แต่ละตัวใช้ได้รอบเดียว และไม่แตะ chain จึงไม่เสีย gas <span class="chg">เปลี่ยน: ต้องมี api/start เพิ่ม</span><br><small style="color:var(--ink-soft)">ถ้าให้เกมเลือก seed เอง คนโกงจะลอง seed เป็นพันตัวในเครื่องจนเจอชุดเต๋าที่ดี แล้วค่อยส่งผลมา ระบบเล่นซ้ำตรวจผลจะจับไม่ได้</small></li>
+      <li>ลำดับการดึงเลขสุ่ม: ทอยแรกไล่ลูกที่ 1 ถึง 5 → ทอยใหม่ไล่เฉพาะลูกที่ไม่ได้ล็อก จากลูกที่ 1 ถึง 5 → ผ่านด่านแล้วสุ่มตัวเลือกเครื่องราง</li>
+      <li>สุ่มตัวเลือกเครื่องรางชั่วคราว 3 ช่องทีละช่อง: <code>next() % 100</code> ได้ต่ำกว่า 70 = ธรรมดา, ต่ำกว่า 95 = หายาก, ที่เหลือ = ตำนาน แล้วสุ่มชิ้นในกลุ่มนั้นด้วย <code>next() % จำนวน</code> ไม่เอาชิ้นที่ถืออยู่หรือมีในตัวเลือกแล้ว ถ้ากลุ่มนั้นหมด ใช้ชิ้นที่ ID ต่ำสุดที่ยังเหลือ</li>
+      <li>ความหายากของ NFT ที่ได้ตอนชนะ backend สุ่มเองตอน claim ไม่ใช้ seed ของรอบ</li>
+      <li>ถ้ามีเวลาเหลือ ใช้ Durian Entropy ตามที่วางไว้ใน GDD ทำให้ seed มาจาก chain และตรวจย้อนหลังได้ แต่ต้องเพิ่มธุรกรรมอีก 1 ครั้ง</li>
+    </ol>
+
+    <h3 class="sub">คะแนนของรอบ</h3>
+    <p>คะแนนของรอบ = แต้มของทุกมือในทุกด่านรวมกัน นับแต้มส่วนที่เกินเป้าด้วย ตารางอันดับรายวันนับเฉพาะรอบที่ชนะ เพราะคะแนนขึ้น chain ตอน mint และแต่ละ wallet ใช้รอบที่ดีที่สุดของตัวเอง</p>
+
+    <h3 class="sub">ผลจำลอง: โอกาสชนะพญายม</h3>
+    <div class="figure">
+      <div class="bars" id="winBars"></div>
+      <p class="cap">ผลจากบอทเล่น 6,000 รอบต่อแบบ บอทเล่นแบบง่าย ๆ: เก็บลูกที่ซ้ำกันมากที่สุด และไล่มือเรียงถ้ามี 4 ลูกเรียงกันอยู่แล้ว คนจริงอาจเล่นเก่งกว่าบอท ตัวเลขจึงใช้ได้แค่ประมาณ เครื่องรางชั่วคราวในการจำลองสุ่มให้โดยไม่ได้เลือก ส่วนลูกประคำ เบี้ยแก้ และดวงใจคืนชีพ ยังไม่ได้ทดสอบในฐานะ NFT ที่พกเข้าเกม</p>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <div class="card">
+        <h3>เป้าเดิม แทบไม่มีใครชนะ</h3>
+        <p>ตั้งเป้า 300/800/2,000 บอทชนะแค่ประมาณ 1% ทั้งที่มีเครื่องราง NFT ก็ยังไม่ถึง 10% ผู้เล่นจะเลิกก่อนเห็นวงจร NFT</p>
+      </div>
+      <div class="card">
+        <h3>คำสาปพญายมแทบไม่มีผล</h3>
+        <p>ตัดหน้า 1 ออกจากผลรวม ทำให้แต้มเฉลี่ยต่อมือลดจาก 210 เหลือแค่ 207 คำสาปข้อนี้เป็นเรื่องเล่ามากกว่า ถ้าอยากให้พญายมน่ากลัวจริง ลองเปลี่ยนเป็น "ทอยใหม่ได้ครั้งเดียว" ที่เป้าเดียวกัน บอทชนะ 21% ถ้าไม่พก NFT และ 43% ถ้าพกไม้เท้า</p>
+      </div>
+      <div class="card">
+        <h3>เดโมบนเวทีอาจแพ้</h3>
+        <p>พก NFT แล้วชนะประมาณ 50–60% เตรียมวิดีโอเดโมสำรองไว้ และซ้อมเล่นให้คล่องก่อนวันงาน ส่วนเวลาที่ใช้ต่อ 1 รอบ ยังไม่ได้วัดจากการเล่นจริง</p>
+      </div>
+    </div>
+
+    <h3 class="sub">ตอบ 7 คำถามจากบท 05</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th class="num">#</th><th>คำถาม</th><th>คำตอบในข้อเสนอนี้</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>ผ่านด่านยังไง</td><td>แต้มสะสม ถึงเป้าแล้วผ่านทันที</td></tr>
+          <tr><td class="num">2</td><td>ด่านบอส</td><td>ด่าน 2 ล็อกได้ไม่เกิน 2 ลูก · ด่าน 3 หน้า 1 ไม่นับในผลรวม แต่ยังจับมือได้</td></tr>
+          <tr><td class="num">3</td><td>ปัดเศษ</td><td>ปัดลงครั้งเดียวตอนท้าย</td></tr>
+          <tr><td class="num">4</td><td>ลำดับเครื่องราง</td><td>แต้ม → +ตัวคูณ → ×ทวี ในขั้นเดียวกันลำดับไม่มีผล</td></tr>
+          <tr><td class="num">5</td><td>อะไรที่สุ่ม</td><td>หน้าเต๋ากับตัวเลือกเครื่องราง ดึงจาก seed ที่ backend ออกให้ ตามลำดับที่กำหนด</td></tr>
+          <tr><td class="num">6</td><td>ชีวิตเพิ่ม</td><td>ได้ 1 มือ แต้มเดิมยังอยู่</td></tr>
+          <tr><td class="num">7</td><td>คะแนนของรอบ</td><td>รวมทุกมือทุกด่าน ตารางอันดับนับเฉพาะรอบที่ชนะ</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">สำหรับคนทำ GameMaker: ตัวสุ่มเลขและข้อความส่งผล</h3>
+    <p style="margin-bottom:14px">ใช้ xorshift32 ไม่ใช้ mulberry32 เพราะ xorshift32 มีแค่การเลื่อนบิตกับ XOR ไม่มีการคูณเลขใหญ่ ฝั่ง GML จึงเขียนให้ได้ผลตรงกับ JS ง่ายกว่า ห้ามใช้ <code>irandom()</code> หรือ <code>random()</code> ของ GameMaker</p>
+    <div class="two">
+      <div><span class="lbl">JavaScript (backend)</span>
+<pre><code>export function makeRng(seed) {
+  let x = seed &gt;&gt;&gt; 0; // ห้ามเป็น 0
+  return () =&gt; {
+    x ^= x &lt;&lt; 13;
+    x ^= x &gt;&gt;&gt; 17;
+    x ^= x &lt;&lt; 5;
+    return (x &gt;&gt;&gt;= 0);
+  };
+}
+const die = (next) =&gt; (next() % 6) + 1;</code></pre></div>
+      <div><span class="lbl">GML (ยังไม่ได้ทดสอบใน GameMaker จริง)</span>
+<pre><code>// global.rng_state = seed; ก่อนเริ่มรอบ
+function yom_rng_next() {
+  var x = global.rng_state;
+  x = (x ^ (x &lt;&lt; 13)) &amp; $FFFFFFFF;
+  x = x ^ (x &gt;&gt; 17);
+  x = (x ^ (x &lt;&lt; 5)) &amp; $FFFFFFFF;
+  global.rng_state = x;
+  return x;
+}
+function yom_roll_die() {
+  return (yom_rng_next() mod 6) + 1;
+}</code></pre></div>
+    </div>
+    <div class="figure">
+      <div class="example">
+        <div class="faces" data-faces="1,6,6,4,2" aria-label="ลูกเต๋า 1 6 6 4 2"></div>
+        <div class="calc">
+          <span><b>ค่าทดสอบ: seed 4821</b></span>
+          <span>เลข 5 ตัวแรก: 1225575672, 3269931665, 2987727275, 892229211, 55344265</span>
+          <span>หน้าเต๋า 5 ลูกแรก: 1, 6, 6, 4, 2</span>
+          <span class="tot">GML ต้องได้ตรงทุกตัว</span>
+        </div>
+      </div>
+      <p class="cap">ทดสอบแล้วว่า JS กับโค้ดที่คำนวณเลขแบบเดียวกับ GML ได้เลข 10 ตัวแรกตรงกัน</p>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div><span class="lbl">ข้อความที่เกมส่งให้เว็บตอนชนะ</span>
+<pre><code>{
+  "type": "win",
+  "runId": "จาก api/start",
+  "seed": 4821,
+  "carry": 6,
+  "hands": [[6, 3], [], [24], ...],
+  "picks": [1, 0],
+  "score": 2980
+}</code></pre></div>
+      <div style="font-size:15px">
+        <span class="lbl">ความหมาย</span>
+        <p><code>carry</code> = ID ของ NFT ที่พกเข้าเกม (0 = ไม่พก)</p>
+        <p><code>hands</code> = 1 ช่องต่อ 1 มือ เรียงตามลำดับที่เล่น แต่ละช่องคือรายการ "ลูกที่ล็อกไว้" ก่อนทอยใหม่แต่ละครั้ง เขียนเป็นเลขบิต: บิตที่ 0 = ลูกที่ 1 ตัวอย่าง 6 = ล็อกลูกที่ 2 กับ 3 ส่วน <code>[]</code> = เล่นมือเลยโดยไม่ทอยใหม่</p>
+        <p><code>picks</code> = ช่องที่เลือก (0–2) ตอนสุ่มเครื่องรางหลังด่าน 1 และด่าน 2</p>
+        <p>backend จะเล่นซ้ำจากข้อมูลนี้ทั้งหมด แล้วเทียบ <code>score</code> ว่าตรงกันไหม</p>
       </div>
     </div>
   </section>
@@ -563,11 +814,33 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 2px solid var(--ink); 
   });
 
   // แผนภาพ seed: แถว a กับ b หน้าเต๋าเหมือนกัน แถว c ต่าง
-  var same = [3, 5, 5, 2, 6], diff = [1, 4, 6, 6, 2];
+  // หน้าเต๋าจริงจาก xorshift32 seed 4821
+  var same = [1, 6, 6, 4, 2], diff = [3, 5, 1, 6, 4];
   [["a", same], ["b", same], ["c", diff]].forEach(function (pair) {
     var row = document.querySelector('#seedFig [data-row="' + pair[0] + '"]');
     var anchor = row.querySelector(".ok, .bad");
     pair[1].forEach(function (n) { row.insertBefore(dieSvg(n, 32, true), anchor); });
+  });
+
+  document.querySelectorAll("[data-faces]").forEach(function (el) {
+    el.getAttribute("data-faces").split(",").forEach(function (n) { el.appendChild(dieSvg(+n, 36)); });
+  });
+
+  // ผลจำลอง (sim2.py, 6,000 รอบต่อแบบ)
+  var WIN = [
+    ["เป้าเดิม 300/800/2,000 ไม่พก NFT", 1, true],
+    ["ข้อเสนอ ไม่พก NFT", 35],
+    ["ข้อเสนอ + พระหน้าหก", 50],
+    ["ข้อเสนอ + แมวดำ", 58],
+    ["ข้อเสนอ + ไม้เท้ายมบาล", 59],
+    ["ข้อเสนอ + ตาชั่งพญายม", 62]
+  ];
+  var bars = document.getElementById("winBars");
+  WIN.forEach(function (w) {
+    var row = document.createElement("div");
+    row.className = "brow" + (w[2] ? " warn" : "");
+    row.innerHTML = '<span>' + w[0] + '</span><div class="btrack" role="img" aria-label="' + w[0] + ' ชนะ ' + w[1] + ' เปอร์เซ็นต์"><div class="bfill" style="width:' + w[1] + '%"></div></div><span class="pct">' + w[1] + '%</span>';
+    bars.appendChild(row);
   });
 
   // สลับธีม: เขียนทับ data-theme บน root (จำไว้ในเครื่องนี้ถ้าทำได้)

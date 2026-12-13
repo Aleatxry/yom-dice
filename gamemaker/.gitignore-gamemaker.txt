@@ -1,0 +1,8 @@
+# ตัวอย่าง .gitignore สำหรับ repo โปรเจกต์ GameMaker (ผมเขียนจากความรู้ทั่วไป ยังไม่ได้ตรวจกับ LTS 2026)
+# ก๊อปไปตั้งชื่อ .gitignore ใน repo เกม
+/cache/
+/output/
+/tmp/
+*.bak
+*.tmp
+.DS_Store

@@ -4,14 +4,19 @@
 <iframe id="g" src="mock-game.html"></iframe><pre id="log"></pre>
 <script type="module">
 import { makeInit, parseGameMessage } from "./protocol.mjs";
+import { createRunGuard } from "./guard.mjs";
+const guard=createRunGuard();
 const log=(t)=>{document.getElementById("log").textContent+=t+"\n"};
 const g=document.getElementById("g");
 addEventListener("message",(e)=>{
   if(e.origin!==location.origin||e.source!==g.contentWindow)return;
   const r=parseGameMessage(e.data);
   if(!r.ok){log("ทิ้งข้อความ: "+r.error);return;}
+  if(r.msg.type==="end"&&!guard.acceptEnd(r.msg.runId)){log("ทิ้ง end ซ้ำ/ไม่รู้จัก runId");return;}
+  if(r.msg.type==="stage"&&!guard.acceptStage(r.msg.runId)){log("ทิ้ง stage ของรอบที่จบแล้ว/ไม่รู้จัก");return;}
   log("เกม → เว็บ: "+JSON.stringify(r.msg));
   if(r.msg.type==="ready"){
+    guard.issue("0x"+"ab".repeat(32));
     const m=makeInit({runId:"0x"+"ab".repeat(32),seed:4821,difficulty:"normal",owned:[1,6]});
     g.contentWindow.postMessage(m,location.origin);log("เว็บ → เกม: init");
   }

@@ -1,6 +1,8 @@
 // POST /api/claim  { player, runId, seed, difficulty, issuedAt, result, stage, score, actions }
 // → { verified, drops: [{ stage, tokenId, rarity, runId, score, signature }] }
 import { verifyRun } from "../src/server/run-token.mjs";
+import { makeRelayer } from "../src/server/relay.mjs";
+import { kubMainnet, kubTestnet } from "../src/server/chains.mjs";
 import { rollDrops, signClaim, subRunId, MAX_RUN_SCORE } from "../src/server/claim.mjs";
 
 const isInt = Number.isInteger;
@@ -30,5 +32,12 @@ export default async function handler(req, res) {
     const signature = await signClaim({ signerKey, chainId, contract, player: b.player, runId, tokenId: d.tokenId, score: b.score });
     signed.push({ ...d, runId, score: b.score, signature });
   }
-  return res.status(200).json({ verified: false, drops: signed });
+  // ถ้าตั้ง RELAYER_PRIVATE_KEY backend จะส่ง claimFor จ่าย gas แทนผู้เล่น (ต้องมี KUB ใน wallet นั้น)
+  // ระวัง: รอใบเสร็จทีละชิ้น ถ้ามีหลายชิ้นอาจเกินเวลาของ Vercel function ให้ตั้ง maxDuration เพิ่ม
+  let txs;
+  if (process.env.RELAYER_PRIVATE_KEY && signed.length) {
+    const chain = chainId === 96 ? kubMainnet : kubTestnet;
+    txs = await makeRelayer({ relayerKey: process.env.RELAYER_PRIVATE_KEY, chain, contract })(signed, b.player);
+  }
+  return res.status(200).json({ verified: false, drops: signed, txs });
 }

@@ -2,15 +2,22 @@ import { useEffect, useRef, useState } from "react";
 import { store, type Difficulty } from "./store";
 import { makeInit, parseGameMessage } from "../bridge/protocol.mjs";
 import { createRunGuard } from "../bridge/guard.mjs";
+import { useWallet, shortAddr } from "./wallet";
+import { activeChain } from "./chain";
 
 type Screen = "menu" | "play" | "settings" | "stats" | "skin";
 const LABEL: Record<string, string> = { easy: "ง่าย", normal: "ปกติ", hard: "ยาก" };
 
 function Top({ back }: { back?: () => void }) {
+  const w = useWallet();
   return (
     <div className="top">
-      {back ? <button className="chip" onClick={back} style={{ cursor: "pointer" }}>← กลับ</button> : <span className="chip">ยังไม่ล็อกอิน</span>}
-      <span className="chip">KUB Mainnet</span>
+      {back ? <button className="chip" onClick={back} style={{ cursor: "pointer" }}>← กลับ</button>
+        : !w.enabled ? <span className="chip" title="ยังไม่ได้ตั้ง VITE_PRIVY_APP_ID">ล็อกอินยังไม่เปิด</span>
+        : !w.ready ? <span className="chip">กำลังโหลด…</span>
+        : w.address ? <button className="chip" style={{ cursor: "pointer" }} onClick={w.logout} aria-label="ออกจากระบบ">{shortAddr(w.address)} · ออก</button>
+        : <button className="chip" style={{ cursor: "pointer" }} onClick={w.login}>ล็อกอิน</button>}
+      <span className="chip">{activeChain.name}</span>
     </div>
   );
 }

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "metadata": "node scripts/gen-metadata.mjs",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "sync:bridge": "cp gamemaker/yom_bridge.js public/dev/yom_bridge.js && cp src/bridge/protocol.mjs public/dev/protocol.mjs"
   }
 }

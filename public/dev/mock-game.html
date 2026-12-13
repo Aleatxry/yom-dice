@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>mock game</title>
+<style>body{font:16px system-ui;margin:12px}button{min-height:44px;margin:4px}</style>
+<p><b>เกมจำลอง</b> (ใช้ yom_bridge.js ตัวเดียวกับ GameMaker) <span id="st">รอ init…</span></p>
+<button id="s">จบด่าน 1</button><button id="w">ชนะ</button><button id="l">แพ้</button>
+<script src="yom_bridge.js"></script>
+<script>
+var init=null, st=document.getElementById("st");
+yom_send(JSON.stringify({type:"ready"}));
+setInterval(function(){var t=yom_poll();if(!t)return;var m=JSON.parse(t);if(m.type==="init"){init=m;st.textContent="init ok seed="+m.seed+" "+m.difficulty+" owned="+m.owned.join(",");}},100);
+function end(r){if(!init)return;yom_send(JSON.stringify({type:"end",runId:init.runId,result:r,seed:init.seed,stage:r==="win"?8:1,score:r==="win"?2980:40,actions:[6,3,0]}));}
+s.onclick=function(){if(init)yom_send(JSON.stringify({type:"stage",runId:init.runId,stage:1,score:320}));};
+w.onclick=function(){end("win")};l.onclick=function(){end("lose")};
+</script>

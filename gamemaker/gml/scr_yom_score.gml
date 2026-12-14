@@ -1,16 +1,27 @@
-// scr_yom_score — คิดแต้มมือ ***ค่าชั่วคราว ไม่ใช่กติกาจริง*** (ทีมยังไม่ได้ยืนยันตารางมือ)
-// กติกาจริงเข้ามาแก้ไฟล์นี้ไฟล์เดียว แล้วต้องมีฝั่ง JS ที่ให้ผลตรงกันทุกค่า (backend ใช้เล่นซ้ำตรวจผล)
-// สูตร: แต้ม = ผลรวมไม้ + แต้มฐานของมือ  /  รวม = floor(แต้ม × ตัวคูณ)  (ตรงกับตัวอย่าง 38 × 3 = 114)
+// scr_yom_score — เครื่องคิดแต้มและกติกา อ่านข้อมูลจาก global.yom_rules (สร้างจาก rules.json โดย scr_yom_data)
+// ต้องให้ผลตรงกับ src/game-logic/rules.mjs ทุกค่า (ตรวจด้วย yom_rules_selftest())
+// ลำดับคิดแต้ม: แต้ม = ผลรวมไม้(ยกเว้นหน้าที่ศัตรูทำให้เป็น 0) + แต้มฐานมือ + โบนัสแต้มของ relic
+//               ตัวคูณ = (ตัวคูณมือ − ศัตรู + โบนัสบวก) × ผลคูณของ relic     รวม = floor(แต้ม × ตัวคูณ)
 
-// นับจำนวนไม้แต่ละเลข 1–6 → array ยาว 7 (ช่อง 0 ไม่ใช้)
 function yom_counts(_s) {
     var c = array_create(7, 0);
     for (var i = 0; i < array_length(_s); i++) c[_s[i]]++;
     return c;
 }
 
-// คืน struct { name, base, mult } ของมือ ตารางชั่วคราว
-function yom_eval(_s) {
+function yom_relic(_id) {
+    var rs = global.yom_rules.relics;
+    for (var i = 0; i < array_length(rs); i++) if (rs[i].id == _id) return rs[i];
+    return undefined;
+}
+
+function yom_hand_def(_id) {
+    var hs = global.yom_rules.hands;
+    for (var i = 0; i < array_length(hs); i++) if (hs[i].id == _id) return hs[i];
+    return hs[0];
+}
+
+function yom_detect_hand(_s) {
     var c = yom_counts(_s);
     var pairs = 0, three = false, four = false, five = false;
     for (var v = 1; v <= 6; v++) {
@@ -19,28 +30,115 @@ function yom_eval(_s) {
         else if (c[v] == 3) three = true;
         else if (c[v] == 2) pairs++;
     }
-    var straight = false;
-    if (c[2]==1 && c[3]==1 && c[4]==1 && c[5]==1 && (c[1]==1 || c[6]==1)) straight = true;
-
-    if (five)             return { name: "ห้าเหมือน",  base: 100, mult: 8 };
-    if (four)             return { name: "สี่เหมือน",   base: 60,  mult: 5 };
-    if (three && pairs==1)return { name: "สามคู่สอง",   base: 40,  mult: 3 };
-    if (straight)         return { name: "เรียง",        base: 40,  mult: 4 };
-    if (three)            return { name: "สามเหมือน",   base: 30,  mult: 3 };
-    if (pairs == 2)       return { name: "สองคู่",       base: 20,  mult: 2 };
-    if (pairs == 1)       return { name: "หนึ่งคู่",     base: 10,  mult: 2 };
-    return                       { name: "ไม่มีมือ",     base: 5,   mult: 1 };
+    var straight = (c[2] == 1 && c[3] == 1 && c[4] == 1 && c[5] == 1 && (c[1] == 1 || c[6] == 1));
+    if (five) return "five";
+    if (four) return "four";
+    if (three && pairs == 1) return "full_house";
+    if (straight) return "straight";
+    if (three) return "three";
+    if (pairs == 2) return "two_pair";
+    if (pairs == 1) return "pair";
+    return "none";
 }
 
-function yom_sum(_s) {
-    var t = 0;
-    for (var i = 0; i < array_length(_s); i++) t += _s[i];
+function yom_cond_ok(_c, _s, _hid, _last, _sum) {
+    switch (_c.type) {
+        case "always": return true;
+        case "has_face":
+            for (var i = 0; i < array_length(_s); i++) if (_s[i] == _c.n) return true;
+            return false;
+        case "hand_in":
+            for (var i = 0; i < array_length(_c.hands); i++) if (_c.hands[i] == _hid) return true;
+            return false;
+        case "max_same_ge":
+            var cnt = yom_counts(_s), mx = 0;
+            for (var v = 1; v <= 6; v++) mx = max(mx, cnt[v]);
+            return mx >= _c.k;
+        case "all_even":
+            for (var i = 0; i < array_length(_s); i++) if ((_s[i] mod 2) != 0) return false;
+            return true;
+        case "last_hand": return _last;
+        case "sum_ge": return _sum >= _c.k;
+    }
+    return false;
+}
+
+// _s = ไม้ 5 ก้าน, _enemy = array effects ของศัตรู, _relics = array รหัส relic, _last = มือสุดท้ายของด่านหรือไม่
+// คืน struct { hand, name, point, mult, total }
+function yom_score_hand(_s, _enemy, _relics, _last) {
+    var hid = yom_detect_hand(_s);
+    var h = yom_hand_def(hid);
+    var sum = 0;
+    for (var i = 0; i < array_length(_s); i++) {
+        var zeroed = false;
+        for (var j = 0; j < array_length(_enemy); j++)
+            if (_enemy[j].type == "zero_face" && _enemy[j].face == _s[i]) zeroed = true;
+        if (!zeroed) sum += _s[i];
+    }
+    var base = h.base, add_point = 0, add_mult = 0, times_mult = 1, mult = h.mult;
+    for (var j = 0; j < array_length(_enemy); j++)
+        if (_enemy[j].type == "mult_minus") mult = max(1, mult - _enemy[j].n);
+    for (var k = 0; k < array_length(_relics); k++) {
+        var r = yom_relic(_relics[k]);
+        if (!yom_cond_ok(r.cond, _s, hid, _last, sum)) continue;
+        for (var e = 0; e < array_length(r.effects); e++) {
+            var ef = r.effects[e];
+            switch (ef.type) {
+                case "add_point": add_point += ef.v; break;
+                case "add_mult":  add_mult += ef.v; break;
+                case "times_mult": times_mult *= ef.f; break;
+                case "add_base":  base += ef.v; break;
+                case "per_face":
+                    for (var i = 0; i < array_length(_s); i++) {
+                        var v = _s[i];
+                        var hit = is_string(ef.match) ? ((v mod 2) == 0) : (v == ef.match);
+                        if (hit) {
+                            if (variable_struct_exists(ef, "add_point")) add_point += ef.add_point;
+                            if (variable_struct_exists(ef, "add_mult"))  add_mult += ef.add_mult;
+                        }
+                    }
+                    break;
+            }
+        }
+    }
+    var point = sum + base + add_point;
+    var m = (mult + add_mult) * times_mult;
+    return { hand: hid, name: h.th, point: point, mult: m, total: floor(point * m) };
+}
+
+// _hi = ลำดับขุมเริ่มจาก 0 คืน struct { hands, shakes, max_hold }
+function yom_stage_params(_hi, _relics) {
+    var hell = global.yom_rules.hells[_hi];
+    var hands = hell.hands, shakes = hell.shakes, hold = 5;
+    for (var k = 0; k < array_length(_relics); k++) {
+        var r = yom_relic(_relics[k]);
+        for (var e = 0; e < array_length(r.effects); e++) {
+            if (r.effects[e].type == "extra_hand")  hands  += r.effects[e].v;
+            if (r.effects[e].type == "extra_shake") shakes += r.effects[e].v;
+        }
+    }
+    var en = hell.enemy.effects;
+    for (var e = 0; e < array_length(en); e++) {
+        if (en[e].type == "hands_minus")  hands  -= en[e].n;
+        if (en[e].type == "shakes_minus") shakes -= en[e].n;
+        if (en[e].type == "max_hold")     hold = min(hold, en[e].n);
+    }
+    return { hands: max(1, hands), shakes: max(0, shakes), max_hold: hold };
+}
+
+// ผ่านขุม _cleared (1..7) อาจได้ relic ธรรมดา คืนรหัส หรือ "" ถ้าไม่ได้
+// เรียก yom_rng_next() 1 ครั้งตัดสินว่าได้ไหม ถ้าได้เรียกอีก 1 ครั้งเลือกชิ้น (ลำดับต้องตรง JS)
+function yom_roll_plain_drop(_cleared) {
+    var chance = global.yom_rules.plainDrop[_cleared - 1];
+    if ((yom_rng_next() mod 100) >= chance) return "";
+    var plain = [], rs = global.yom_rules.relics;
+    for (var i = 0; i < array_length(rs); i++) if (rs[i].kind == "plain") array_push(plain, rs[i].id);
+    return plain[yom_rng_next() mod array_length(plain)];
+}
+
+// อาร์เรย์ effect ของศัตรูในขุม _hi และข้อความอธิบาย
+function yom_enemy_text(_hi) {
+    var en = global.yom_rules.hells[_hi].enemy.effects, t = "";
+    for (var e = 0; e < array_length(en); e++) t += (e > 0 ? " · " : "") + en[e].th;
     return t;
-}
-
-// คืน struct { name, point, mult, total }
-function yom_score_hand(_s) {
-    var e = yom_eval(_s);
-    var p = yom_sum(_s) + e.base;
-    return { name: e.name, point: p, mult: e.mult, total: floor(p * e.mult) };
 }

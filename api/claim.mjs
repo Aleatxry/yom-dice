@@ -1,6 +1,7 @@
 // POST /api/claim  { player, runId, seed, difficulty, issuedAt, result, stage, score, actions }
 // → { verified, drops: [{ stage, tokenId, rarity, runId, score, signature }] }
 import { verifyRun } from "../src/server/run-token.mjs";
+import { replayRun } from "../src/game-logic/run.mjs";
 import { makeRelayer } from "../src/server/relay.mjs";
 import { kubMainnet, kubTestnet } from "../src/server/chains.mjs";
 import { rollDrops, signClaim, subRunId, MAX_RUN_SCORE } from "../src/server/claim.mjs";
@@ -23,8 +24,12 @@ export default async function handler(req, res) {
   if (!Array.isArray(b.actions) || b.actions.length > 5000 || !b.actions.every(isInt)) return bad("bad-actions");
   if (b.result === "win" && b.stage !== 8) return bad("win-needs-stage-8");
 
-  // TODO(ตัวเล่นซ้ำ): เมื่อกติกานิ่ง ต้องเล่น seed + actions ซ้ำฝั่ง JS แล้วเทียบ score ตรงนี้
-  // ตอนนี้ยังไม่ได้ตรวจ จึงตอบ verified:false และผู้เล่นปลอมคะแนนได้ (เพดานแค่กันตัวเลขบ้า ๆ)
+  // เล่นซ้ำรอบจาก seed + actions ฝั่ง backend แล้วเทียบผลที่เกมอ้าง ถ้าไม่ตรงหรือบันทึกไม่ถูกกติกา = ปฏิเสธ
+  // (seed มาจาก api/start ที่ยืนยัน HMAC แล้ว ผู้เล่นเลือก seed เองไม่ได้)
+  const rep = replayRun(b.seed, b.actions);
+  if (!rep.ok) return bad("replay-invalid:" + rep.error);
+  if (rep.result !== b.result || rep.stage !== b.stage || rep.score !== b.score) return bad("replay-mismatch");
+
   const drops = rollDrops({ secret, runId: b.runId, result: b.result, stage: b.stage, difficulty: b.difficulty });
   const signed = [];
   for (const d of drops) {
@@ -39,5 +44,5 @@ export default async function handler(req, res) {
     const chain = chainId === 96 ? kubMainnet : kubTestnet;
     txs = await makeRelayer({ relayerKey: process.env.RELAYER_PRIVATE_KEY, chain, contract })(signed, b.player);
   }
-  return res.status(200).json({ verified: false, drops: signed, txs });
+  return res.status(200).json({ verified: true, drops: signed, txs });
 }

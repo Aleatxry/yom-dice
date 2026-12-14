@@ -25,3 +25,9 @@
 17. สร้าง Object `obj_yom_app` ตั้ง Persistent วางโค้ด Create/Step/Draw จาก `gml/obj_yom_app.gml` ใส่ในห้องแรก **ถัดจาก** `obj_yom_bridge` (ไม่ต้องใส่ `obj_yom_play` ในห้อง app สร้างให้เองตอนกดเริ่ม)
 18. สิ่งที่ยังอยู่บนเว็บ: ล็อกอิน Privy, mint/เซ็นรับรอง, ตารางอันดับ เกมขอผ่านสะพาน (`login`, `start`) เว็บตอบกลับด้วย `wallet` และ `init`
 19. **ผมยังไม่ได้ทดสอบ** `ini_open` ใน export HTML5 จริง ถ้าตั้งค่า/สถิติหายหลังรีเฟรช แจ้งผม
+
+## กติกาแบบข้อมูล (rules.json → GML) **อัปเดตล่าสุด**
+20. สร้าง Script `scr_yom_data` วางเนื้อหา `gml/scr_yom_data.gml` (**สร้างอัตโนมัติ ห้ามแก้ตรงๆ**) และแทนที่ `scr_yom_score` ด้วยเวอร์ชันใหม่ (เครื่องคิดแต้มอ่านกติกาจากข้อมูล)
+21. กติกาทั้งหมด (ตารางมือ เป้าแต้ม ศัตรู เอฟเฟกต์ relic) อยู่ที่ `src/game-logic/rules.json` ที่เดียว แก้แล้วรัน `npm run gen:gml` เพื่อสร้าง `scr_yom_data.gml` ใหม่ แล้วก๊อปไปวางทับใน GameMaker
+22. ตอนกด Run ดู Output ต้องเห็น **`YOM RNG SELFTEST OK`** และ **`YOM RULES SELFTEST OK`** ถ้าอันหลังขึ้น FAIL ส่งข้อความมาให้ผม (แปลว่า GML คิดแต้มไม่ตรงกับ JS ของ backend ซึ่งจะทำให้ claim ถูกปฏิเสธ)
+23. `obj_yom_bridge` ต้องเรียก `yom_data_init()` ก่อน (มีในโค้ดแล้ว) ลำดับในห้อง: bridge → app

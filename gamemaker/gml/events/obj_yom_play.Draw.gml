@@ -32,6 +32,14 @@ yom_vignette();
 
 if (state == "wait") { yom_txt(640, 360, "Waiting for run...", global.c_dim, 2, fa_center); exit; }
 
+// ---- แถบเลือดศัตรู (บนสุด): เลือด = แต้มที่ยังต้องทำอีกในด่านนี้
+var hp_left = max(0, target - round(bar_shown));
+var hp_col = is_boss ? global.pa_boss_eye : global.pa_bar;
+yom_notch(436, 12, 408, 48, 8, global.pa_panel, 0.85, is_boss ? global.pa_boss_eye : global.pa_trim);
+yom_txt(452, 26, (is_boss ? "BOSS  " : "") + string_upper(enemy_name), is_boss ? global.pa_boss_eye : global.c_hi, 1, fa_left);
+yom_txt(828, 26, "HP " + string(hp_left) + " / " + string(target), global.c_hi, 1, fa_right);
+yom_hp_bar(452, 38, 828, 50, clamp(1 - bar_shown / target, 0, 1), clamp(1 - trail_shown / target, 0, 1), hp_col);
+
 // ---- แผงกลาง
 yom_notch(412, 284, 456, 424, 12, global.pa_panel, 0.95, global.pa_trim);
 yom_notch(418, 290, 444, 412, 10, global.pa_panel, 0, global.pa_line);
@@ -54,9 +62,8 @@ for (var i = 0; i < 3; i++) {
     draw_set_colour(global.pa_trim); draw_rectangle(cc - 6, 394, cc + 6, 397, false);
 }
 // แถบเป้าแต้ม
-draw_set_colour(global.c_ink); draw_rectangle(432, 362, 848, 372, false);
-draw_set_colour(global.pa_bar); draw_rectangle(432, 362, 432 + 416 * clamp(bar_shown / target, 0, 1), 372, false);
-if (flash_t > 0 || (float_t > 0.8)) { draw_set_alpha(0.5); draw_set_colour(global.pa_white); draw_rectangle(432, 362, 432 + 416 * clamp(bar_shown / target, 0, 1), 372, false); draw_set_alpha(1); }
+var hp_f = clamp(1 - bar_shown / target, 0, 1), hp_tf = clamp(1 - trail_shown / target, 0, 1);
+yom_hp_bar(432, 362, 848, 372, hp_f, hp_tf, is_boss ? global.pa_boss_eye : global.pa_bar);
 
 // แต้ม × ตัวคูณ = รวม (นับขึ้นตอนตีมือ / ตัวอย่างจางๆ ตอนเลือก)
 var v_pt = "-", v_mu = "-", v_tt = "-", hand_lbl = "", vcol = global.c_dim;
@@ -110,29 +117,52 @@ var can = state == "play" && shake_t <= 0;
 yom_btn(428, 636, 632, 696, "PLAY HAND", string(hands_left) + " left  [Space]", can);
 yom_btn(648, 636, 852, 696, "SHAKE", string(shakes_left) + " left  [R]", can && shakes_left > 0);
 
-// ---- แผงซ้าย: relic
+// ---- แผงซ้าย: relic (เลื่อนดูได้: ล้อเมาส์บนแผง, ปุ่ม ^ v, หรือแตะโล่ด้านบนเพื่อไปที่ชิ้นนั้น)
+var nrel = array_length(relics), rows = 3, maxscroll = max(0, nrel - rows);
+relic_scroll = clamp(relic_scroll, 0, maxscroll);
 yom_notch(52, 300, 324, 300, 10, global.pa_panel, 0.86, global.c_line);
-yom_txt(76, 324, "RELICS  " + string(array_length(relics)) + "/" + string(global.yom_rules.maxRelics), global.c_hi, 2, fa_left);
-for (var i = 0; i < 10; i++) {
-    var rx = 72 + (i mod 5) * 58, ry = 348 + floor(i / 5) * 60, has = i < array_length(relics);
-    draw_set_colour(yom_shade(global.pa_panel, -0.3));
-    draw_rectangle(rx, ry, rx + 43, ry + 31, false); draw_triangle(rx, ry + 31, rx + 43, ry + 31, rx + 22, ry + 51, false);
-    draw_set_colour(has ? global.pa_trim : global.c_line);
-    draw_line_width(rx, ry, rx + 43, ry, 2); draw_line_width(rx, ry, rx, ry + 31, 2); draw_line_width(rx + 43, ry, rx + 43, ry + 31, 2);
-    draw_line_width(rx, ry + 31, rx + 22, ry + 51, 2); draw_line_width(rx + 43, ry + 31, rx + 22, ry + 51, 2);
-    if (has) {
-        yom_glow(rx + 22, ry + 20, 24, global.pa_accent, 0.22 + 0.08 * sin(tm * 2 + i));
-        draw_set_colour(global.pa_accent); draw_rectangle(rx + 16, ry + 12, rx + 27, ry + 23, false);
-        draw_set_colour(global.pa_panel); draw_rectangle(rx + 20, ry + 16, rx + 23, ry + 19, false);
+var rtitle = "RELICS " + string(nrel) + "/" + string(global.yom_rules.maxRelics);
+yom_txt(72, 322, rtitle, global.c_hi, min(2, 186 / max(1, string_width(rtitle))), fa_left);
+var over_panel = point_in_rectangle(mouse_x, mouse_y, 52, 300, 376, 600);
+if (over_panel && mouse_wheel_up()) relic_scroll = max(0, relic_scroll - 1);
+if (over_panel && mouse_wheel_down()) relic_scroll = min(maxscroll, relic_scroll + 1);
+// ปุ่มเลื่อน 44 x 40 (แตะบนมือถือได้)
+var can_up = relic_scroll > 0, can_dn = relic_scroll < maxscroll;
+for (var b = 0; b < 2; b++) {
+    var bx = 270 + b * 50, en = (b == 0) ? can_up : can_dn;
+    var bh = en && point_in_rectangle(mouse_x, mouse_y, bx, 304, bx + 44, 342);
+    yom_notch(bx, 304, 44, 38, 5, bh ? global.c_hover : global.c_ink, 0.8, en ? (bh ? global.pa_accent : global.pa_trim) : global.c_line);
+    draw_set_colour(en ? global.c_hi : global.c_line);
+    if (b == 0) draw_triangle(bx + 14, 330, bx + 30, 330, bx + 22, 316, false);
+    else draw_triangle(bx + 14, 316, bx + 30, 316, bx + 22, 330, false);
+    if (bh && mouse_check_button_pressed(mb_left)) relic_scroll = clamp(relic_scroll + ((b == 0) ? -1 : 1), 0, maxscroll);
+}
+// ช่องทั้ง 10 (โล่เล็ก): แตะชิ้นที่มี = เลือกดู
+for (var i = 0; i < global.yom_rules.maxRelics; i++) {
+    var rx = 70 + i * 29, has = i < nrel;
+    yom_relic_icon(rx, 352, 22, 28, has, has && string_char_at(relics[i], 1) == "p", i == relic_sel, tm);
+    if (has && mouse_check_button_pressed(mb_left) && point_in_rectangle(mouse_x, mouse_y, rx - 3, 348, rx + 25, 384)) {
+        relic_sel = i; if (i < relic_scroll) relic_scroll = i; else if (i >= relic_scroll + rows) relic_scroll = i - rows + 1;
     }
 }
-var nshow = min(2, array_length(relics));
-for (var j = 0; j < nshow; j++) {
-    var rl = yom_relic(relics[array_length(relics) - 1 - j]);
-    yom_txt(76, 486 + j * 50, rl.name, global.pa_trim, 1, fa_left);
-    draw_set_colour(global.c_dim); draw_text_ext(76, 498 + j * 50, rl.desc, 14, 290);
+// รายการ relic ทีละ 3 ชิ้น (ชื่อ + คำอธิบายได้ 2 บรรทัด)
+if (nrel == 0) { draw_set_colour(global.c_dim); draw_text_ext(72, 400, "No relics yet. Clear stage 5 and the boss of each hell for a chance at one.", 16, 290); }
+for (var j = 0; j < rows; j++) {
+    var ri = relic_scroll + j;
+    if (ri >= nrel) break;
+    var rl = yom_relic(relics[ri]), cy0 = 394 + j * 66, sel = ri == relic_sel;
+    if (sel) yom_notch(62, cy0, 296, 62, 4, global.c_hover, 0.9, global.pa_accent);
+    if (mouse_check_button_pressed(mb_left) && point_in_rectangle(mouse_x, mouse_y, 62, cy0, 358, cy0 + 62)) relic_sel = (sel ? -1 : ri);
+    yom_relic_icon(70, cy0 + 14, 20, 26, true, string_char_at(relics[ri], 1) == "p", sel, tm);
+    yom_txt(100, cy0 + 13, string(ri + 1) + ". " + rl.name, global.pa_trim, 1, fa_left);
+    draw_set_colour(global.c_dim); draw_text_ext(100, cy0 + 24, rl.desc, 15, 252);
 }
-if (array_length(relics) == 0) { draw_set_colour(global.c_dim); draw_text_ext(76, 486, "Clear stage 5 and the boss of each hell for a chance at a relic.", 16, 290); }
+// แถบบอกตำแหน่งเลื่อน
+if (maxscroll > 0) {
+    draw_set_colour(global.c_ink); draw_rectangle(364, 394, 367, 592, false);
+    var th = 198 * rows / nrel, ty = 394 + (198 - th) * relic_scroll / maxscroll;
+    draw_set_colour(global.pa_trim); draw_rectangle(364, ty, 367, ty + th, false);
+}
 
 // ---- แผงขวา: ศัตรู + ขุม
 yom_notch(904, 300, 324, 300, 10, global.pa_panel, 0.86, global.c_line);

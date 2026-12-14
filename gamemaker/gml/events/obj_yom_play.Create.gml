@@ -18,14 +18,15 @@ note = ""; note_t = 0;
 // ภาพเคลื่อนไหว (วินาที)
 tm = 0; shake_t = 0; anim_t = 0; hit_done = false;
 flash_t = 0; kb_t = 0; float_t = 0; float_txt = ""; scr_shake = 0; pop_t = 0;
-enemy_in = 0; dying = 0; over_t = 0; bar_shown = 0; burst_done = false;
+enemy_in = 0; dying = 0; over_t = 0; bar_shown = 0; trail_shown = 0; burst_done = false;
+relic_scroll = 0; relic_sel = -1;   // แผง relic: แถวบนสุดที่แสดง, ชิ้นที่เลือกดู
 SHAKE_TIME = 0.55;
 
 begin_stage = function() {
     var info = yom_stage_info(hell_i, stage_i);
     var p = yom_stage_params(hell_i, stage_i, relics);
     hands_left = p.hands; max_hold = p.max_hold;
-    stage_score = 0; bar_shown = 0; target = info.target; is_boss = info.boss;
+    stage_score = 0; bar_shown = 0; trail_shown = 0; target = info.target; is_boss = info.boss;
     enemy_name = info.enemy.name; enemy_fx = info.enemy.effects; enemy_effect = yom_enemy_text(info.enemy.effects);
     enemy_in = 0; dying = 0; burst_done = false;
 };

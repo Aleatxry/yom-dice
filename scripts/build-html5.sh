@@ -29,4 +29,6 @@ if grep -q -E "^Error|error :" $TMP/build.log || [[ ! -f "$OUT/html5game/Loss an
 fi
 # GameMaker writes an invalid page background ("#0", shown as white); use the game's near-black
 sed -i '' 's/background: #0;/background: #0e080a;/' "$OUT/index.html"
+# GameMaker reuses the same ?cachebust= number between builds, so browsers may keep an old game: make it unique per build
+sed -i '' -E "s/cachebust=[0-9]+/cachebust=$(date +%s)/g" "$OUT/index.html"
 echo "HTML5 build OK: $OUT"

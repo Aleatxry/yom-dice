@@ -350,3 +350,30 @@ function yom_draw_stick(_x, _y, _num, _oc, _held) {
     yom_txt(cx - 2, _y + 48, string(_num), make_color_rgb(255, 214, 120), 3, fa_center);
     if (_held) yom_txt(cx - 2, _y + 88, "HELD", global.pa_ink, 1, fa_center);
 }
+
+// ---- แถบเลือด: _f = เลือดที่เหลือ (0–1), _tf = ตำแหน่งเลือดก่อนโดนตี (ส่วนที่เพิ่งเสียเป็นสีขาวจางตามหลัง)
+function yom_hp_bar(_x1, _y1, _x2, _y2, _f, _tf, _col) {
+    var w = _x2 - _x1;
+    draw_set_colour(global.c_ink); draw_rectangle(_x1, _y1, _x2, _y2, false);
+    if (_tf > _f) { draw_set_alpha(0.75); draw_set_colour(global.pa_white); draw_rectangle(_x1 + w * _f, _y1, _x1 + w * _tf, _y2, false); draw_set_alpha(1); }
+    if (_f > 0) {
+        draw_set_colour(_col); draw_rectangle(_x1, _y1, _x1 + w * _f, _y2, false);
+        draw_set_colour(yom_shade(_col, 0.25)); draw_rectangle(_x1, _y1, _x1 + w * _f, _y1 + 1, false);
+    }
+}
+
+// ---- ไอคอน relic รูปโล่ ขนาด _w x _h  _has = มีของ, _plain = relic ธรรมดา (p*) ใช้สีกระดูก ส่วน NFT (n*) ใช้สีส้ม
+function yom_relic_icon(_x, _y, _w, _h, _has, _plain, _sel, _t) {
+    var hb = round(_h * 0.62), cx = _x + _w / 2;
+    if (_has) yom_glow(cx, _y + _h * 0.4, _w * 0.6, global.pa_accent, 0.18 + 0.06 * sin(_t * 2 + _x));
+    draw_set_colour(yom_shade(global.pa_panel, -0.3));
+    draw_rectangle(_x, _y, _x + _w, _y + hb, false); draw_triangle(_x, _y + hb, _x + _w, _y + hb, cx, _y + _h, false);
+    draw_set_colour(_sel ? global.pa_accent : (_has ? global.pa_trim : global.c_line));
+    draw_line_width(_x, _y, _x + _w, _y, 2); draw_line_width(_x, _y, _x, _y + hb, 2); draw_line_width(_x + _w, _y, _x + _w, _y + hb, 2);
+    draw_line_width(_x, _y + hb, cx, _y + _h, 2); draw_line_width(_x + _w, _y + hb, cx, _y + _h, 2);
+    if (_has) {
+        var g = max(2, round(_w * 0.14));
+        draw_set_colour(_plain ? global.pa_bone : global.pa_accent); draw_rectangle(cx - g * 2, _y + hb * 0.35, cx + g * 2 - 1, _y + hb * 0.35 + g * 4 - 1, false);
+        draw_set_colour(global.pa_panel); draw_rectangle(cx - g / 2, _y + hb * 0.35 + g * 1.5, cx + g / 2 - 1, _y + hb * 0.35 + g * 2.5 - 1, false);
+    }
+}

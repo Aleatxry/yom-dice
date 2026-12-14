@@ -5,6 +5,7 @@ flash_t = max(0, flash_t - dt); kb_t = max(0, kb_t - dt); float_t = max(0, float
 scr_shake = max(0, scr_shake - dt * 24);
 enemy_in = min(1, enemy_in + dt * 1.8);
 bar_shown = lerp(bar_shown, stage_score, min(1, dt * 7));
+if (flash_t <= 0) trail_shown = lerp(trail_shown, bar_shown, min(1, dt * 2.5));   // ส่วนเลือดที่เพิ่งเสีย ค่อยๆ หายตาม
 
 if (state == "wait") {
     // บนเว็บรอ init จากหน้าเว็บ ในโหมดทดสอบเริ่มเองด้วย seed สุ่ม
@@ -49,6 +50,7 @@ else if (state == "score") {
                     if (drop != "" && array_length(relics) < global.yom_rules.maxRelics) {
                         array_push(relics, drop);
                         note = "RELIC FOUND: " + yom_relic(drop).name; note_t = 3.5;
+                        relic_sel = array_length(relics) - 1; relic_scroll = max(0, relic_sel - 3);
                     }
                 }
                 state = "clear"; anim_t = 0;

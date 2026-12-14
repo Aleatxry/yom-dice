@@ -4,8 +4,12 @@
 require("@nomicfoundation/hardhat-toolbox");
 const { vars } = require("hardhat/config");
 
-const deployerKey = vars.get("DEPLOYER_PRIVATE_KEY", "");
-const accounts = deployerKey ? [deployerKey] : [];
+// ตัดช่องว่างที่ติดมาตอนวาง และเติม 0x ให้ถ้าขาด รูปแบบต้องเป็น 0x + 64 ตัว hex ไม่งั้นไม่ใช้ (ไม่พิมพ์ค่าออกมา)
+const rawKey = vars.get("DEPLOYER_PRIVATE_KEY", "").trim();
+const deployerKey = rawKey && !rawKey.startsWith("0x") ? "0x" + rawKey : rawKey;
+const keyOk = /^0x[0-9a-fA-F]{64}$/.test(deployerKey);
+if (rawKey && !keyOk) console.warn("[config] DEPLOYER_PRIVATE_KEY รูปแบบไม่ถูก (ต้อง 0x + 64 ตัว hex) จึงไม่ใช้ key นี้ ตั้งใหม่ด้วย: npx hardhat vars set DEPLOYER_PRIVATE_KEY");
+const accounts = keyOk ? [deployerKey] : [];
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {

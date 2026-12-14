@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeInit, parseGameMessage, validInit } from "./protocol.mjs";
+import { makeInit, makeWallet, parseGameMessage, validInit } from "./protocol.mjs";
 
 const runId = "0x" + "ab".repeat(32);
 
@@ -22,4 +22,11 @@ test("rejects foreign and malformed messages", () => {
   assert.equal(parseGameMessage({ yom: 1, type: "stage", runId, stage: 9, score: 1 }).error, "bad-stage");
   assert.equal(parseGameMessage({ yom: 1, type: "end", runId, result: "win", seed: 1, stage: 1, score: 1, actions: [1.5] }).error, "bad-actions");
   assert.equal(parseGameMessage({ yom: 1, type: "nope" }).error, "unknown-type");
+});
+
+test("login / start / wallet messages", () => {
+  assert.ok(parseGameMessage({ yom: 1, type: "login" }).ok);
+  assert.ok(parseGameMessage({ yom: 1, type: "start", difficulty: "hard" }).ok);
+  assert.equal(parseGameMessage({ yom: 1, type: "start", difficulty: "x" }).error, "bad-start");
+  assert.deepEqual(makeWallet(null), { yom: 1, type: "wallet", address: null });
 });

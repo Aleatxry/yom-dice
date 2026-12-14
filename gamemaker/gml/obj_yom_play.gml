@@ -56,6 +56,7 @@ end_run = function(_win) {
     state = "over";
     result_text = _win ? "ผ่านครบ 8 ขุม" : "แพ้ที่ขุม " + string(stage);
     yom_report_end(_win, stage, run_score, actions);
+    yom_record_run(_win, run_score);
 };
 
 play_hand = function() {
@@ -189,5 +190,9 @@ if (state == "over") {
     draw_set_halign(fa_center); draw_set_color(c_hi);
     draw_text(180, 320, result_text);
     draw_set_color(c_dim); draw_text(180, 350, "คะแนนรวม " + string(run_score));
+    if (yom_btn(60, 420, 300, 476, "กลับเมนู", "", true)) {
+        global.yom_ready = false;   // รอบถัดไปต้องขอ runId ใหม่จากเว็บ
+        instance_destroy();
+    }
 }
 draw_set_halign(fa_left);

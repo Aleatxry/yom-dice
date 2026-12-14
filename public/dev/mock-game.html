@@ -6,7 +6,8 @@
 <script>
 var init=null, st=document.getElementById("st");
 yom_send(JSON.stringify({type:"ready"}));
-setInterval(function(){var t=yom_poll();if(!t)return;var m=JSON.parse(t);if(m.type==="init"){init=m;st.textContent="init ok seed="+m.seed+" "+m.difficulty+" owned="+m.owned.join(",");}},100);
+setInterval(function(){var t=yom_poll();if(!t)return;var m=JSON.parse(t);if(m.type==="wallet"&&!init&&!window.__started){window.__started=1;yom_send(JSON.stringify({type:"start",difficulty:"normal"}));}
+if(m.type==="init"){init=m;st.textContent="init ok seed="+m.seed+" "+m.difficulty+" owned="+m.owned.join(",");}},100);
 function end(r){if(!init)return;yom_send(JSON.stringify({type:"end",runId:init.runId,result:r,seed:init.seed,stage:r==="win"?8:1,score:r==="win"?2980:40,actions:[6,3,0]}));}
 s.onclick=function(){if(init)yom_send(JSON.stringify({type:"stage",runId:init.runId,stage:1,score:320}));};
 w.onclick=function(){end("win")};l.onclick=function(){end("lose")};

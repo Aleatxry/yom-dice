@@ -10,6 +10,11 @@ export function makeInit({ runId, seed, difficulty, owned }) {
   return { yom: 1, type: "init", runId, seed, difficulty, owned };
 }
 
+// เว็บ → เกม: บอกสถานะ wallet (address เป็น null ถ้ายังไม่ล็อกอิน)
+export function makeWallet(address) {
+  return { yom: 1, type: "wallet", address: address ?? null };
+}
+
 // ตรวจข้อความที่ได้รับ คืน { ok: true, msg } หรือ { ok: false, error }
 export function parseGameMessage(data) {
   if (!data || typeof data !== "object" || data.yom !== 1) return { ok: false, error: "not-yom" };
@@ -18,6 +23,11 @@ export function parseGameMessage(data) {
   switch (m.type) {
     case "ready":
       return { ok: true, msg: { type: "ready" } };
+    case "login": // เกมขอให้เว็บเปิดหน้าล็อกอิน
+      return { ok: true, msg: { type: "login" } };
+    case "start": // เกมขอเริ่มรอบ เว็บจะตอบด้วย init
+      if (!["easy", "normal", "hard", "infinite"].includes(m.difficulty)) return bad("bad-start");
+      return { ok: true, msg: { type: "start", difficulty: m.difficulty } };
     case "stage":
       if (!isRunId(m.runId) || !isInt(m.stage) || m.stage < 1 || m.stage > 8 || !isInt(m.score) || m.score < 0)
         return bad("bad-stage");

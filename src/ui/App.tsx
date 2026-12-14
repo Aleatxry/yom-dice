@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { store, type Difficulty } from "./store";
-import { makeInit, parseGameMessage } from "../bridge/protocol.mjs";
+import { makeInit, makeWallet, parseGameMessage } from "../bridge/protocol.mjs";
 import { createRunGuard } from "../bridge/guard.mjs";
 import { useWallet, shortAddr } from "./wallet";
 import { activeChain } from "./chain";
@@ -87,6 +87,7 @@ function Skin({ back }: { back: () => void }) {
 }
 
 function Play({ diff, back }: { diff: Difficulty; back: () => void }) {
+  const w = useWallet();
   const frame = useRef<HTMLIFrameElement>(null);
   const guard = useRef(createRunGuard());
   const [log, setLog] = useState<string[]>([]);
@@ -97,13 +98,17 @@ function Play({ diff, back }: { diff: Difficulty; back: () => void }) {
       const r = parseGameMessage(e.data);
       if (!r.ok) return add("ทิ้งข้อความ: " + r.error);
       const m = r.msg;
-      if (m.type === "ready") {
-        // ของจำลองเพื่อทดสอบสะพานเท่านั้น: api/start จริงยังไม่ได้ต่อ (ต้องมี wallet ผู้เล่น)
+      const post = (o: object) => frame.current?.contentWindow?.postMessage(o, location.origin);
+      if (m.type === "ready") { post(makeWallet(w.address)); return add("เว็บ → เกม: wallet " + (w.address ?? "(ยังไม่ล็อกอิน)")); }
+      if (m.type === "login") { w.login(); return add("เกมขอล็อกอิน"); }
+      if (m.type === "start") {
+        if (w.enabled && !w.address) return add("ต้องล็อกอินก่อน (เกมจะรอ)");
+        // ของจำลองเพื่อทดสอบสะพานเท่านั้น: api/start จริงยังไม่ได้ต่อ
         const runId = "0x" + Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
         guard.current.issue(runId);
         const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
-        frame.current?.contentWindow?.postMessage(makeInit({ runId, seed, difficulty: diff, owned: [] }), location.origin);
-        return add("เว็บ → เกม: init (จำลอง)");
+        post(makeInit({ runId, seed, difficulty: m.difficulty, owned: [] }));
+        return add("เว็บ → เกม: init (จำลอง) " + m.difficulty);
       }
       if (m.type === "stage" && !guard.current.acceptStage(m.runId)) return add("ทิ้ง stage ที่ไม่รู้จัก");
       if (m.type === "end") {
@@ -114,7 +119,8 @@ function Play({ diff, back }: { diff: Difficulty; back: () => void }) {
     };
     addEventListener("message", onMsg);
     return () => removeEventListener("message", onMsg);
-  }, [diff]);
+  }, [diff, w.address, w.enabled, w.login]);
+  useEffect(() => { frame.current?.contentWindow?.postMessage(makeWallet(w.address), location.origin); }, [w.address]);
   return (
     <>
       <Top back={back} /><h2>เล่น · {diff === "infinite" ? "ไม่รู้จบ" : LABEL[diff]}</h2>

@@ -8,6 +8,7 @@ yom_apply_fullscreen();
 screen = "menu";        // menu | settings | stats | skin | waiting
 wait_t = 0;
 tm = 0;
+web_w = 0; web_h = 0;   // ขนาดหน้าต่างเบราว์เซอร์ล่าสุด (HTML5)
 
 start_run = function(_d) {
     global.yom_diff = _d; yom_save_prefs();
@@ -27,6 +28,13 @@ start_run = function(_d) {
 var dt = min(delta_time / 1000000, 0.05);
 tm += dt;
 yom_parts_step(dt);   // ละอองไฟของฉาก (ทั้งเมนูและจอเล่น)
+// HTML5: ขยาย canvas ให้เต็มหน้าต่างเบราว์เซอร์ คงสัดส่วน 16:9 (ภาพในเกมยังวาดที่ 1280 x 720 แล้วยืดตาม)
+if (os_browser != browser_not_a_browser && (browser_width != web_w || browser_height != web_h)) {
+    web_w = browser_width; web_h = browser_height;
+    var ws = min(web_w / 1280, web_h / 720);
+    window_set_size(max(320, floor(1280 * ws)), max(180, floor(720 * ws)));
+    window_center();
+}
 if (keyboard_check_pressed(vk_f11) || (keyboard_check(vk_alt) && keyboard_check_pressed(vk_enter))) {
     global.yom_full = global.yom_full ? 0 : 1; yom_apply_fullscreen(); yom_save_prefs();
 }
@@ -54,7 +62,7 @@ if (global.yom_is_web) {
     if (addr == "") {
         if (yom_btn(24, 20, 200, 68, "Log in", "", true)) yom_send(json_stringify({ type: "login" }));
     } else yom_txt(24, 44, yom_short_addr(addr), global.c_dim, 1, fa_left);
-} else yom_txt(24, 44, "Test mode (no web page)", global.c_dim, 1, fa_left);
+} else yom_txt(24, 44, (os_browser == browser_not_a_browser) ? "Test mode (no web page)" : "PLAYTEST BUILD - no login, no NFT, random seed", global.c_dim, 1, fa_left);
 yom_txt(1256, 44, "KUB Chain", global.c_dim, 1, fa_right);
 
 if (screen == "menu") {

@@ -45,4 +45,11 @@ if (!room.includes("inst_yom_app")) {
 // ห้องแนวนอน 1280 x 720 (เต็มจอแบบ 16:9)
 room = room.replace(/"Height":\d+,/, `"Height":720,`).replace(/"Width":\d+,/, `"Width":1280,`);
 writeFileSync(roomPath, room);
+// HTML5: ชื่อแท็บ + จัด canvas กึ่งกลาง (เกมขยาย canvas ตามหน้าต่างเองใน obj_yom_app)
+const h5Path = join(proj, "options/html5/options_html5.yy");
+if (existsSync(h5Path)) {
+  writeFileSync(h5Path, readFileSync(h5Path, "utf8")
+    .replace(/"option_html5_browser_title":"[^"]*",/, `"option_html5_browser_title":"Loss and Woe",`)
+    .replace(`"option_html5_centregame":false,`, `"option_html5_centregame":true,`));
+}
 console.log("installed", SCRIPTS.length, "scripts,", Object.keys(OBJECTS).length, "objects into", proj);

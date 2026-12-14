@@ -4,6 +4,7 @@ yom_apply_fullscreen();
 screen = "menu";        // menu | settings | stats | skin | waiting
 wait_t = 0;
 tm = 0;
+web_w = 0; web_h = 0;   // ขนาดหน้าต่างเบราว์เซอร์ล่าสุด (HTML5)
 
 start_run = function(_d) {
     global.yom_diff = _d; yom_save_prefs();

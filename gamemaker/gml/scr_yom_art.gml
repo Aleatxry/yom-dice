@@ -306,3 +306,47 @@ function yom_draw_enemy_sprite(_spr, _name, _cx, _foot_y, _t, _hit, _a) {
         gpu_set_blendmode(bm_normal);
     }
 }
+
+// ---- ไม้เซียมซี (วาดที่ความละเอียดเต็ม เป็นขั้นละ 2 px ให้เข้ากับภาพพิกเซล)
+// ทรงไม้: ปลายแหลมสูง _tip px แล้วเป็นแท่งตรงถึง _h  _g = ขยายออกทุกด้าน (ใช้วาดเส้นขอบ)
+function yom_stick_shape(_x, _y, _w, _h, _tip, _g, _col) {
+    draw_set_colour(_col);
+    var cx = _x + _w / 2;
+    for (var d = 0; d < _tip; d += 2) {
+        var hw = max(2, round((d + 2) / _tip * _w / 2 / 2) * 2) + _g;
+        draw_rectangle(cx - hw, _y + d - ((d == 0) ? _g : 0), cx + hw - 1, _y + d + 1, false);
+    }
+    draw_rectangle(_x - _g, _y + _tip, _x + _w - 1 + _g, _y + _h - 1 + _g, false);
+}
+
+// ไม้ 1 ก้าน ขนาด 52 x 140: หัวแหลมสีแดงมีเลขสีทอง สีแดงย้อยลงตัวไม้ไผ่ ด้านขวาเป็นเงา
+// _oc = สีเส้นขอบ (ค้าง/ชี้/ปกติ), _held = เขียน HELD บนตัวไม้
+function yom_draw_stick(_x, _y, _num, _oc, _held) {
+    var w = 52, h = 140, tip = 30, head = 68, cx = _x + w / 2;
+    var red = make_color_rgb(192, 56, 50), red_d = make_color_rgb(142, 34, 36), red_l = make_color_rgb(226, 102, 88);
+    var wood = make_color_rgb(204, 156, 78), wood_d = make_color_rgb(150, 104, 52), wood_l = make_color_rgb(232, 194, 118);
+    yom_stick_shape(_x, _y, w, h, tip, 2, _oc);
+    // ตัวไม้ไผ่ + เงาขวา + แสงซ้าย + ลายเสี้ยน
+    draw_set_colour(wood);   draw_rectangle(_x, _y + head - 4, _x + w - 1, _y + h - 1, false);
+    draw_set_colour(wood_d); draw_rectangle(_x + w - 12, _y + head - 4, _x + w - 1, _y + h - 1, false);
+    draw_rectangle(_x + 18, _y + head + 16, _x + 19, _y + h - 12, false); draw_rectangle(_x + 30, _y + head + 34, _x + 31, _y + h - 2, false);
+    draw_set_colour(wood_l); draw_rectangle(_x + 4, _y + head, _x + 7, _y + h - 1, false);
+    // หัวแดง + สีย้อยลงตัวไม้
+    yom_stick_shape(_x, _y, w, head, tip, 0, red);
+    draw_set_colour(red);
+    draw_rectangle(_x + 6, _y + head, _x + 13, _y + head + 7, false);
+    draw_rectangle(_x + 26, _y + head, _x + 31, _y + head + 11, false);
+    draw_rectangle(_x + 38, _y + head, _x + 43, _y + head + 3, false);
+    // เงาขวาของหัว (รวมปลายแหลม) + แสงซ้าย
+    draw_set_colour(red_d);
+    for (var d = 0; d < tip; d += 2) {
+        var hw = max(2, round((d + 2) / tip * w / 2 / 2) * 2), xl = max(_x + w - 12, cx - hw), xr = cx + hw - 1;
+        if (xl <= xr) draw_rectangle(xl, _y + d, xr, _y + d + 1, false);
+    }
+    draw_rectangle(_x + w - 12, _y + tip, _x + w - 1, _y + head - 1, false);
+    draw_rectangle(_x + w - 12, _y + head, _x + w - 9, _y + head + 5, false);
+    draw_set_colour(red_l); draw_rectangle(_x + 4, _y + tip, _x + 7, _y + head - 1, false);
+    // เลขสีทองบนหัวแดง
+    yom_txt(cx - 2, _y + 48, string(_num), make_color_rgb(255, 214, 120), 3, fa_center);
+    if (_held) yom_txt(cx - 2, _y + 88, "HELD", global.pa_ink, 1, fa_center);
+}

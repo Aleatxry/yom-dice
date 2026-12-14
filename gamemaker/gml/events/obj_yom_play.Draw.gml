@@ -76,31 +76,25 @@ for (var i = 0; i < 3; i++) {
     var big = (i == 2 && pop_total) ? 4 : 3;
     yom_txt(cxs[i] + cws[i] / 2, 420, vals[i], (i == 2 && state == "score" && anim_t > 0.4) ? global.pa_accent : vcol, big, fa_center);
 }
-if (state == "play" && shake_t > 0) yom_txt(640, 462, "shaking...", global.c_dim, 1, fa_center);
+if (state == "play" && shake_t > 0) yom_txt(640, 456, "shaking...", global.c_dim, 1, fa_center);
 else if (state == "score") {
     var sc = (pop_t > 0) ? 2 + pop_t * 2 : 2;
-    yom_txt(640, 462, hand_lbl, global.pa_accent, sc, fa_center);
-} else if (hand_lbl != "") yom_txt(640, 462, hand_lbl, global.c_dim, 1, fa_center);
+    yom_txt(640, 456, hand_lbl, global.pa_accent, sc, fa_center);
+} else if (hand_lbl != "") yom_txt(640, 456, hand_lbl, global.c_dim, 1, fa_center);
 
 // ไม้เซียมซี 5 ก้านในกระบอก
 draw_set_colour(yom_shade(global.pa_tube, -0.5)); draw_ellipse(432, 568, 848, 586, false);
 for (var i = 0; i < 5; i++) {
-    var sx = 454 + i * 80, sy = held[i] ? 476 : 492, show_v = sticks[i];
+    var sx = 454 + i * 80, sy = held[i] ? 466 : 480, show_v = sticks[i];
     if (tumble[i] && shake_t > 0.15) {
         sx += round(sin(tm * 60 + i * 7) * 3); sy -= round(abs(sin(tm * 22 + i)) * 20); show_v = irandom_range(1, 6);
     } else if (tumble[i] && shake_t > 0) {
         var k = 1 - shake_t / 0.15; sy -= round(abs(cos(k * pi * 1.5)) * (1 - k) * 18);
     }
     var hov = state == "play" && shake_t <= 0 && point_in_rectangle(mouse_x, mouse_y, sx - 6, 462, sx + 58, 612);
-    if (held[i]) yom_glow(sx + 26, sy + 20, 46, global.pa_accent, 0.2 + 0.06 * sin(tm * 4));
-    draw_set_colour(global.pa_stick); draw_rectangle(sx, sy, sx + 51, sy + 119, false);
-    draw_set_colour(yom_shade(global.pa_stick, -0.18)); draw_rectangle(sx + 42, sy, sx + 51, sy + 119, false);
-    draw_set_colour(global.pa_tip); draw_rectangle(sx, sy, sx + 51, sy + 17, false);
-    draw_set_colour(global.pa_trim); draw_rectangle(sx, sy + 18, sx + 51, sy + 19, false);
-    var oc = held[i] ? global.pa_accent : (hov ? global.pa_trim : global.pa_ink);
-    yom_notch(sx, sy, 51, 119, 0, c_black, 0, oc);
-    yom_txt(sx + 26, sy + 52, string(show_v), global.pa_ink, 3, fa_center);
-    if (held[i]) yom_txt(sx + 26, sy + 9, "HELD", global.pa_white, 1, fa_center);   // บนหัวไม้ ไม่ทับชื่อมือ
+    if (held[i]) yom_glow(sx + 26, sy + 40, 50, global.pa_accent, 0.2 + 0.06 * sin(tm * 4));
+    // ทรงเซียมซีจริง: หัวแหลมแดง เลขทอง ตัวไม้ไผ่ (yom_draw_stick ใน scr_yom_art)  ค้าง = ยกสูง + ขอบส้ม + ป้าย HELD
+    yom_draw_stick(sx, sy, show_v, held[i] ? global.pa_accent : (hov ? global.pa_trim : global.pa_ink), held[i]);
 }
 var tsx = (shake_t > 0.15) ? round(sin(tm * 50) * 2) : 0;
 draw_set_colour(global.pa_tube); draw_rectangle(428 + tsx, 580, 852 + tsx, 624, false);

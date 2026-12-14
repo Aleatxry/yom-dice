@@ -66,15 +66,25 @@ export function scoreHand(s, enemy, relicIds, lastHand) {
   return { hand: handId, point, mult: m, total: Math.floor(point * m) };
 }
 
+// โครงด่าน: 1 ขุม = 10 ด่าน (k = 0..8 ศัตรูธรรมดา, k = 9 บอส) ศัตรูธรรมดาเลือกตายตัวจากเลขขุมกับเลขด่าน (ไม่ใช้ตัวสุ่ม)
+// ชนิด/สีของศัตรูเปลี่ยนตามขุม (palette swap ที่ฝั่งภาพ) กติกาไม่เปลี่ยนตามขุม
+export const STAGES_PER_HELL = RULES.stages.perHell;
+export function stageInfo(h, k) {
+  const hell = RULES.hells[h];
+  if (k === STAGES_PER_HELL - 1) return { boss: true, enemy: hell.boss, target: hell.bossTarget };
+  return { boss: false, enemy: RULES.enemies[(h + k) % RULES.enemies.length], target: hell.target + hell.step * k };
+}
+
 // จำนวนมือ/เขย่าใหม่/ค้างสูงสุด ของด่านนั้น
-export function stageParams(hellIndex, relicIds) {
-  const hell = RULES.hells[hellIndex];
-  let hands = hell.hands, shakes = hell.shakes, maxHold = 5;
+export function stageParams(h, k, relicIds) {
+  const info = stageInfo(h, k);
+  const base = info.boss ? RULES.stages.boss : RULES.stages.normal;
+  let hands = base.hands, shakes = base.shakes, maxHold = 5;
   for (const id of relicIds) for (const e of relicById[id].effects) {
     if (e.type === "extra_hand") hands += e.v;
     if (e.type === "extra_shake") shakes += e.v;
   }
-  for (const e of hell.enemy.effects) {
+  for (const e of info.enemy.effects) {
     if (e.type === "hands_minus") hands -= e.n;
     if (e.type === "shakes_minus") shakes -= e.n;
     if (e.type === "max_hold") maxHold = Math.min(maxHold, e.n);
@@ -82,10 +92,15 @@ export function stageParams(hellIndex, relicIds) {
   return { hands: Math.max(1, hands), shakes: Math.max(0, shakes), maxHold };
 }
 
-// ผ่านขุม 1..7 อาจได้ relic ธรรมดา: ใช้ตัวสุ่มของรอบ (ลำดับการเรียก next() ต้องตรง GML)
-// เรียก 1 ครั้งตัดสินว่าได้ไหม ถ้าได้เรียกอีก 1 ครั้งเลือกชิ้น คืน id หรือ null
-export function rollPlainDrop(rng, stageCleared) {
-  const chance = RULES.plainDrop[stageCleared - 1];
+// ผ่านด่านที่ 5 และด่านบอสของขุมใดๆ (ยกเว้นบอสขุมสุดท้ายที่จบเกม) จะสุ่ม relic ธรรมดา
+export function dropRollAfter(h, k) {
+  return (k === 4 || k === STAGES_PER_HELL - 1) && !(h === RULES.hells.length - 1 && k === STAGES_PER_HELL - 1);
+}
+
+// ใช้ตัวสุ่มของรอบ (ลำดับการเรียก next() ต้องตรง GML) เรียก 1 ครั้งตัดสินว่าได้ไหม ถ้าได้เรียกอีก 1 ครั้งเลือกชิ้น คืน id หรือ null
+// hellNo = เลขขุม 1..8
+export function rollPlainDrop(rng, hellNo) {
+  const chance = RULES.plainDrop[hellNo - 1];
   if (rng.next() % 100 >= chance) return null;
   const plain = RULES.relics.filter((r) => r.kind === "plain");
   return plain[rng.next() % plain.length].id;

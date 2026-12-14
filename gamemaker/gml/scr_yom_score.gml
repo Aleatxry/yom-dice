@@ -106,10 +106,19 @@ function yom_score_hand(_s, _enemy, _relics, _last) {
     return { hand: hid, name: h.name, point: point, mult: m, total: floor(point * m) };
 }
 
-// _hi = ลำดับขุมเริ่มจาก 0 คืน struct { hands, shakes, max_hold }
-function yom_stage_params(_hi, _relics) {
-    var hell = global.yom_rules.hells[_hi];
-    var hands = hell.hands, shakes = hell.shakes, hold = 5;
+// โครงด่าน: 1 ขุม = 10 ด่าน (_k = 0..8 ศัตรูธรรมดา, _k = 9 บอส) _h = ลำดับขุมเริ่มจาก 0
+// คืน struct { boss, enemy (name, effects), target } ต้องตรงกับ stageInfo ใน rules.mjs
+function yom_stage_info(_h, _k) {
+    var R = global.yom_rules, hell = R.hells[_h];
+    if (_k == R.stages.perHell - 1) return { boss: true, enemy: hell.boss, target: hell.bossTarget };
+    return { boss: false, enemy: R.enemies[(_h + _k) mod array_length(R.enemies)], target: hell.target + hell.step * _k };
+}
+
+// คืน struct { hands, shakes, max_hold }
+function yom_stage_params(_h, _k, _relics) {
+    var info = yom_stage_info(_h, _k);
+    var base = info.boss ? global.yom_rules.stages.boss : global.yom_rules.stages.normal;
+    var hands = base.hands, shakes = base.shakes, hold = 5;
     for (var k = 0; k < array_length(_relics); k++) {
         var r = yom_relic(_relics[k]);
         for (var e = 0; e < array_length(r.effects); e++) {
@@ -117,7 +126,7 @@ function yom_stage_params(_hi, _relics) {
             if (r.effects[e].type == "extra_shake") shakes += r.effects[e].v;
         }
     }
-    var en = hell.enemy.effects;
+    var en = info.enemy.effects;
     for (var e = 0; e < array_length(en); e++) {
         if (en[e].type == "hands_minus")  hands  -= en[e].n;
         if (en[e].type == "shakes_minus") shakes -= en[e].n;
@@ -126,19 +135,25 @@ function yom_stage_params(_hi, _relics) {
     return { hands: max(1, hands), shakes: max(0, shakes), max_hold: hold };
 }
 
-// ผ่านขุม _cleared (1..7) อาจได้ relic ธรรมดา คืนรหัส หรือ "" ถ้าไม่ได้
+// ผ่านด่านที่ 5 หรือบอสของขุม (ยกเว้นบอสขุมสุดท้าย) จะสุ่ม relic ธรรมดา
+function yom_drop_after(_h, _k) {
+    var R = global.yom_rules, last = R.stages.perHell - 1;
+    return (_k == 4 || _k == last) && !(_h == array_length(R.hells) - 1 && _k == last);
+}
+
+// _hellNo = เลขขุม 1..8 คืนรหัส relic หรือ "" ถ้าไม่ได้
 // เรียก yom_rng_next() 1 ครั้งตัดสินว่าได้ไหม ถ้าได้เรียกอีก 1 ครั้งเลือกชิ้น (ลำดับต้องตรง JS)
-function yom_roll_plain_drop(_cleared) {
-    var chance = global.yom_rules.plainDrop[_cleared - 1];
+function yom_roll_plain_drop(_hellNo) {
+    var chance = global.yom_rules.plainDrop[_hellNo - 1];
     if ((yom_rng_next() mod 100) >= chance) return "";
     var plain = [], rs = global.yom_rules.relics;
     for (var i = 0; i < array_length(rs); i++) if (rs[i].kind == "plain") array_push(plain, rs[i].id);
     return plain[yom_rng_next() mod array_length(plain)];
 }
 
-// อาร์เรย์ effect ของศัตรูในขุม _hi และข้อความอธิบาย
-function yom_enemy_text(_hi) {
-    var en = global.yom_rules.hells[_hi].enemy.effects, t = "";
-    for (var e = 0; e < array_length(en); e++) t += (e > 0 ? " · " : "") + en[e].text;
+// ข้อความอธิบายเอฟเฟกต์ของศัตรู (_effects = array effects)
+function yom_enemy_text(_effects) {
+    var t = "";
+    for (var e = 0; e < array_length(_effects); e++) t += (e > 0 ? " | " : "") + _effects[e].text;
     return t;
 }

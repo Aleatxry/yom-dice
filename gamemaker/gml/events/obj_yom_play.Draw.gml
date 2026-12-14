@@ -7,18 +7,21 @@ if (state == "wait") {
     draw_set_halign(fa_left); exit;
 }
 
-var hell = global.yom_rules.hells[stage - 1];
+var hell = global.yom_rules.hells[hell_i];
 // หัว: ขุม + ชื่อ
 draw_set_halign(fa_left); draw_set_color(global.c_hi);
-draw_text(16, 14, "Hell " + string(stage) + " / 8");
+draw_text(16, 14, "Hell " + string(hell_i + 1) + " / 8  -  Stage " + string(stage_i + 1) + " / 10");
 draw_set_halign(fa_right); draw_set_color(global.c_dim);
 draw_text(344, 14, hell.name);
 
 // ศัตรู (ที่ว่างสำหรับ sprite จริง: draw_sprite(spr_enemy_xx, 0, 180, 40))
-draw_set_color(global.c_panel); draw_rectangle(132, 40, 228, 144, false);
-draw_set_color(global.c_line);  draw_rectangle(132, 40, 228, 144, true);
+// palette swap: ภาพศัตรูชุดเดียว เปลี่ยนสีตามขุม (ตอนนี้ใช้สีพื้นแทนภาพ)
+var tn = hell.tint;
+draw_set_color(make_color_rgb(tn[0] * 0.45, tn[1] * 0.45, tn[2] * 0.45)); draw_rectangle(132, 40, 228, 144, false);
+draw_set_color(is_boss ? global.c_ember : global.c_line);  draw_rectangle(132, 40, 228, 144, true);
 draw_set_halign(fa_center); draw_set_color(global.c_dim);
 draw_text(180, 84, "Enemy art\n(placeholder)");
+if (is_boss) { draw_set_color(global.c_ember); draw_text(180, 46, "BOSS"); draw_set_color(global.c_dim); }
 draw_set_color(global.c_hi);  draw_text(180, 150, enemy_name);
 draw_set_color(global.c_dim); draw_text_ext(180, 172, "Effect: " + enemy_effect, 18, 328);
 

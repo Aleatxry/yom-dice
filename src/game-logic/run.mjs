@@ -1,23 +1,24 @@
 // ตัวเล่นรอบเกมฉบับ JS: ใช้ทั้งทำบอททดสอบและ "เล่นซ้ำ" จากบันทึกการเล่น (actions) เพื่อตรวจคะแนนฝั่ง backend
 // ลำดับการเรียก RNG (GML ต้องทำเหมือนกัน):
 //   เริ่มมือ = สุ่ม 5 ก้านเรียง 0..4 · เขย่าใหม่ = สุ่มเฉพาะก้านที่ไม่ค้าง เรียง 0..4
-//   ผ่านขุม 1..7 = rollPlainDrop (1–2 ครั้ง) ก่อนสุ่ม 5 ก้านของมือแรกในขุมถัดไป
+//   ผ่านด่านที่ 5 หรือบอสของขุม (ยกเว้นบอสขุม 8) = rollPlainDrop (1–2 ครั้ง) ก่อนสุ่ม 5 ก้านของมือแรกในด่านถัดไป
+// 1 ขุม = 10 ด่าน (9 ธรรมดา + บอส) รวม 80 ด่าน "stage" ที่รายงานออกไปคือเลขขุม 1..8
 // รูปแบบ actions: เขย่าใหม่ = มาสก์ก้านที่ค้างไว้ (0–31, บิต 0 = ก้านที่ 1) · ตีมือ = 32
-import { RULES, scoreHand, stageParams, rollPlainDrop } from "./rules.mjs";
+import { RULES, STAGES_PER_HELL, scoreHand, stageParams, stageInfo, dropRollAfter, rollPlainDrop } from "./rules.mjs";
 import { makeRng } from "./rng.mjs";
 
 export const PLAY = 32;
 
 export function createRun(seed) {
   const rng = makeRng(seed);
-  const s = { relics: [], hell: 0, runScore: 0, stageScore: 0, over: false, result: null, sticks: [], handsLeft: 0, shakesLeft: 0, maxHold: 5, drops: [] };
+  const s = { relics: [], hell: 0, k: 0, runScore: 0, stageScore: 0, over: false, result: null, sticks: [], handsLeft: 0, shakesLeft: 0, maxHold: 5, drops: [] };
   const roll5 = () => { s.sticks = [0, 1, 2, 3, 4].map(() => rng.stick()); };
   const beginStage = () => {
-    const p = stageParams(s.hell, s.relics);
+    const p = stageParams(s.hell, s.k, s.relics);
     s.handsLeft = p.hands; s.shakesLeft = p.shakes; s.maxHold = p.maxHold; s.stageScore = 0;
   };
   beginStage(); roll5();
-  const nextHand = () => { const p = stageParams(s.hell, s.relics); s.shakesLeft = p.shakes; roll5(); };
+  const nextHand = () => { const p = stageParams(s.hell, s.k, s.relics); s.shakesLeft = p.shakes; roll5(); };
 
   return {
     state: s,
@@ -33,14 +34,17 @@ export function createRun(seed) {
     },
     play() {
       if (s.over) throw new Error("run-over");
-      const enemy = RULES.hells[s.hell].enemy.effects;
-      const r = scoreHand(s.sticks, enemy, s.relics, s.handsLeft === 1);
+      const info = stageInfo(s.hell, s.k);
+      const r = scoreHand(s.sticks, info.enemy.effects, s.relics, s.handsLeft === 1);
       s.stageScore += r.total; s.runScore += r.total; s.handsLeft--;
-      if (s.stageScore >= RULES.hells[s.hell].target) {
-        if (s.hell === 7) { s.over = true; s.result = "win"; return r; }
-        const drop = rollPlainDrop(rng, s.hell + 1);
-        if (drop && s.relics.length < RULES.maxRelics) { s.relics.push(drop); s.drops.push({ stage: s.hell + 1, relic: drop }); }
-        s.hell++; beginStage(); roll5();
+      if (s.stageScore >= info.target) {
+        if (s.hell === RULES.hells.length - 1 && s.k === STAGES_PER_HELL - 1) { s.over = true; s.result = "win"; return r; }
+        if (dropRollAfter(s.hell, s.k)) {
+          const drop = rollPlainDrop(rng, s.hell + 1);
+          if (drop && s.relics.length < RULES.maxRelics) { s.relics.push(drop); s.drops.push({ stage: s.hell + 1, relic: drop }); }
+        }
+        if (++s.k === STAGES_PER_HELL) { s.k = 0; s.hell++; }
+        beginStage(); roll5();
       } else if (s.handsLeft <= 0) { s.over = true; s.result = "lose"; }
       else nextHand();
       return r;

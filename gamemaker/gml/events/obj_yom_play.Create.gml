@@ -71,7 +71,7 @@ play_hand = function() {
             var drop = yom_roll_plain_drop(hell_i + 1);
             if (drop != "" && array_length(relics) < global.yom_rules.maxRelics) {
                 array_push(relics, drop);
-                note = "Relic obtained: " + yom_relic(drop).name; note_t = room_speed * 4;
+                note = "Relic obtained: " + yom_relic(drop).name; note_t = game_get_speed(gamespeed_fps) * 4;
             }
         }
         stage_i++;

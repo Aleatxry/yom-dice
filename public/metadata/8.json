@@ -1,6 +1,6 @@
 {
   "name": "เข็มทิศเรียง (Straight Compass)",
-  "description": "เครื่องรางจากเกม ทอยชะตา พญายม: มือเรียงเล็ก/ใหญ่ แต้มฐาน +60\nSmall / Large Straight: +60 base points",
+  "description": "เครื่องรางจากเกม Loss and Woe: มือเรียง แต้มฐาน +60\nStraight: +60 base points",
   "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/8.svg",
   "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
   "attributes": [
@@ -14,7 +14,7 @@
     },
     {
       "trait_type": "Ability",
-      "value": "Small / Large Straight: +60 base points"
+      "value": "Straight: +60 base points"
     }
   ],
   "properties": {

@@ -7,7 +7,7 @@ import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 
-/// @title Charms: เครื่องราง NFT ของเกม "ทอยชะตา พญายม"
+/// @title Charms: เครื่องราง NFT ของเกม "Loss and Woe"
 /// @notice Token ID 1–10 = เครื่องราง 10 ชนิด ผู้เล่น mint ได้เมื่อ backend (signer)
 ///         เล่นซ้ำตรวจผลแล้วว่าชนะพญายมจริง แล้วเซ็นรับรองให้ 1 ใบต่อ 1 รอบ (runId)
 /// @dev    คอมไพล์ด้วย evmVersion istanbul เท่านั้น (KUB Mainnet ไม่รับ PUSH0/MCOPY)

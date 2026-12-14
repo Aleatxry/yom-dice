@@ -72,7 +72,7 @@ for (const c of charms) {
   writeFileSync(join(outDir, "img", `${c.id}.svg`), placeholderSvg(c.id, c.rarity));
   const meta = {
     name: `${c.name} (${c.nameEn})`,
-    description: `เครื่องรางจากเกม ทอยชะตา พญายม: ${c.ability}\n${c.abilityEn}`,
+    description: `เครื่องรางจากเกม Loss and Woe: ${c.ability}\n${c.abilityEn}`,
     image: `${siteUrl}/metadata/img/${c.id}.svg`,
     external_url: siteUrl,
     attributes: [

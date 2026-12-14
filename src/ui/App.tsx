@@ -28,7 +28,7 @@ function Menu({ go }: { go: (s: Screen, d?: Difficulty) => void }) {
   return (
     <>
       <Top />
-      <div className="title"><div className="t1">ทอยชะตา<br />พญายม</div><div className="t2">YOM'S FORTUNE</div></div>
+      <div className="title"><div className="t1">Loss<br />and Woe</div><div className="t2">นรก 8 ขุม</div></div>
       <div className="menu">
         <div className="seg" role="group" aria-label="ความยาก">
           {(["easy", "normal", "hard"] as const).map((d) => (

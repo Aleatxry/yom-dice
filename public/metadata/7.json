@@ -1,6 +1,6 @@
 {
   "name": "ไม้เท้ายมบาล (Warden's Staff)",
-  "description": "เครื่องรางจากเกม ทอยชะตา พญายม: มือตองขึ้นไป ตัวคูณ ×1.5\nThree of a Kind or better: multiplier ×1.5",
+  "description": "เครื่องรางจากเกม Loss and Woe: มีเลขเดียวกันตั้งแต่ 3 ก้าน ตัวคูณ ×1.5\nThree or more of the same number: multiplier ×1.5",
   "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/7.svg",
   "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
   "attributes": [
@@ -14,7 +14,7 @@
     },
     {
       "trait_type": "Ability",
-      "value": "Three of a Kind or better: multiplier ×1.5"
+      "value": "Three or more of the same number: multiplier ×1.5"
     }
   ],
   "properties": {

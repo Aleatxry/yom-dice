@@ -1,6 +1,6 @@
 {
   "name": "แมวดำ (Black Cat)",
-  "description": "เครื่องรางจากเกม ทอยชะตา พญายม: ลูกหน้า 1 ให้ตัวคูณ +1 ต่อลูก (ใช้ไม่ได้ในด่านบอส)\nDice showing 1: +1 multiplier each (not in boss stages)",
+  "description": "เครื่องรางจากเกม Loss and Woe: ก้านเลข 1 ให้ตัวคูณ +1 ต่อก้าน\nSticks showing 1: +1 multiplier per stick",
   "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/6.svg",
   "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
   "attributes": [
@@ -14,7 +14,7 @@
     },
     {
       "trait_type": "Ability",
-      "value": "Dice showing 1: +1 multiplier each (not in boss stages)"
+      "value": "Sticks showing 1: +1 multiplier per stick"
     }
   ],
   "properties": {

@@ -51,8 +51,8 @@ draw_text(344, 22, "KUB Chain"); draw_set_halign(fa_left);
 if (screen == "menu") {
     draw_set_halign(fa_center);
     draw_set_color(global.c_hi);
-    draw_text_transformed(180, 90, "ทอยชะตา\nพญายม", 2, 2, 0);
-    draw_set_color(global.c_ember); draw_text(180, 190, "YOM'S FORTUNE");
+    draw_text_transformed(180, 90, "Loss\nand Woe", 2, 2, 0);
+    draw_set_color(global.c_ember); draw_text(180, 190, "นรก 8 ขุม");
     draw_set_halign(fa_left);
 
     var names = ["easy", "normal", "hard"], labels = ["ง่าย", "ปกติ", "ยาก"];

@@ -52,10 +52,12 @@ function yom_btn(_x1, _y1, _x2, _y2, _label, _sub, _enabled) {
     if (_enabled) { draw_set_colour(global.pa_trim); draw_rectangle((_x1 + _x2) / 2 - 8, _y1 - 1 + dy, (_x1 + _x2) / 2 + 8, _y1 + 2 + dy, false); }
     var cx = (_x1 + _x2) / 2, cy = (_y1 + _y2) / 2 + dy;
     var col = _enabled ? global.c_hi : global.c_line;
-    if (_sub == "") yom_txt(cx, cy, _label, col, 2, fa_center);
+    var room_w = (_x2 - _x1) - 20;   // ตัวหนังสือยาวเกินปุ่ม ย่อให้พอดี
+    var lsc = min(2, room_w / max(1, string_width(_label)));
+    if (_sub == "") yom_txt(cx, cy, _label, col, lsc, fa_center);
     else {
-        yom_txt(cx, cy - 10, _label, col, 2, fa_center);
-        yom_txt(cx, cy + 16, _sub, _enabled ? global.c_dim : global.c_line, 1, fa_center);
+        yom_txt(cx, cy - 10, _label, col, lsc, fa_center);
+        yom_txt(cx, cy + 16, _sub, _enabled ? global.c_dim : global.c_line, min(1, room_w / max(1, string_width(_sub))), fa_center);
     }
     return hover && mouse_check_button_released(mb_left);
 }
@@ -64,7 +66,8 @@ function yom_btn(_x1, _y1, _x2, _y2, _label, _sub, _enabled) {
 function yom_seg(_x1, _y1, _x2, _y2, _label, _on) {
     var hover = point_in_rectangle(mouse_x, mouse_y, _x1, _y1, _x2, _y2);
     yom_notch(_x1, _y1, _x2 - _x1, _y2 - _y1, 6, _on ? global.c_hover : global.c_panel, 0.94, _on ? global.pa_trim : (hover ? global.c_dim : global.c_line));
-    yom_txt((_x1 + _x2) / 2, (_y1 + _y2) / 2, (_on ? "> " : "") + _label, _on ? global.c_hi : global.c_dim, 2, fa_center);
+    var lb = (_on ? "> " : "") + _label;
+    yom_txt((_x1 + _x2) / 2, (_y1 + _y2) / 2, lb, _on ? global.c_hi : global.c_dim, min(2, ((_x2 - _x1) - 16) / max(1, string_width(lb))), fa_center);
     return hover && mouse_check_button_released(mb_left);
 }
 

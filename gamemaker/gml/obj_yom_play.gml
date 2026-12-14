@@ -244,7 +244,7 @@ for (var i = 0; i < 5; i++) {
     var oc = held[i] ? global.pa_accent : (hov ? global.pa_trim : global.pa_ink);
     yom_notch(sx, sy, 51, 119, 0, c_black, 0, oc);
     yom_txt(sx + 26, sy + 52, string(show_v), global.pa_ink, 3, fa_center);
-    if (held[i]) yom_txt(sx + 26, sy - 10, "HELD", global.pa_accent, 1, fa_center);
+    if (held[i]) yom_txt(sx + 26, sy + 9, "HELD", global.pa_white, 1, fa_center);   // บนหัวไม้ ไม่ทับชื่อมือ
 }
 var tsx = (shake_t > 0.15) ? round(sin(tm * 50) * 2) : 0;
 draw_set_colour(global.pa_tube); draw_rectangle(428 + tsx, 580, 852 + tsx, 624, false);

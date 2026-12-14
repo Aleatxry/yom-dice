@@ -7,7 +7,7 @@ const proj = process.argv[2] || join(process.env.HOME, "GameMakerProjects/Loss a
 const src = new URL("../gamemaker/gml/", import.meta.url).pathname;
 const yypPath = join(proj, "Loss and Woe.yyp");
 const parent = `{"name":"Loss and Woe","path":"Loss and Woe.yyp",}`;
-const SCRIPTS = ["scr_yom_rng", "scr_yom_data", "scr_yom_score", "scr_yom_ui", "scr_yom_bridge", "scr_yom_web_stub"];
+const SCRIPTS = ["scr_yom_rng", "scr_yom_data", "scr_yom_score", "scr_yom_art", "scr_yom_ui", "scr_yom_bridge", "scr_yom_web_stub"];
 const EVENTS = { Create: [0, 0, "Create_0.gml"], Step: [3, 0, "Step_0.gml"], Draw: [8, 0, "Draw_0.gml"] };
 const OBJECTS = { obj_yom_bridge: ["Create", "Step"], obj_yom_app: ["Create", "Step", "Draw"], obj_yom_play: ["Create", "Step", "Draw"] };
 let yyp = readFileSync(yypPath, "utf8");
@@ -33,14 +33,16 @@ for (const [n, evs] of Object.entries(OBJECTS)) {
   register(n, `objects/${n}/${n}.yy`);
 }
 writeFileSync(yypPath, yyp);
-// ห้อง 360x720 วาง bridge ก่อน แล้วตามด้วย app (ลำดับสร้าง)
+// วาง bridge ก่อน แล้วตามด้วย app (ลำดับสร้าง)
 const roomPath = join(proj, "rooms/Room1/Room1.yy");
 let room = readFileSync(roomPath, "utf8");
 if (!room.includes("inst_yom_app")) {
   const inst = (id, obj) => `{"$GMRInstance":"v1","%Name":"${id}","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"${id}","objectId":{"name":"${obj}","path":"objects/${obj}/${obj}.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":0.0,"y":0.0,}`;
   room = room.replace(`"instanceCreationOrder":[],`, `"instanceCreationOrder":[\n    {"name":"inst_yom_bridge","path":"rooms/Room1/Room1.yy",},\n    {"name":"inst_yom_app","path":"rooms/Room1/Room1.yy",},\n  ],`)
     .replace(`"instances":[],`, `"instances":[\n      ${inst("inst_yom_bridge", "obj_yom_bridge")},\n      ${inst("inst_yom_app", "obj_yom_app")},\n    ],`)
-    .replace(`"Height":768,`, `"Height":720,`).replace(`"Width":1366,`, `"Width":360,`);
-  writeFileSync(roomPath, room);
+;
 }
+// ห้องแนวนอน 1280 x 720 (เต็มจอแบบ 16:9)
+room = room.replace(/"Height":\d+,/, `"Height":720,`).replace(/"Width":\d+,/, `"Width":1280,`);
+writeFileSync(roomPath, room);
 console.log("installed", SCRIPTS.length, "scripts,", Object.keys(OBJECTS).length, "objects into", proj);

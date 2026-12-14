@@ -1,7 +1,9 @@
 yom_colors_init();
 yom_load_prefs();
+yom_apply_fullscreen();
 screen = "menu";        // menu | settings | stats | skin | waiting
 wait_t = 0;
+tm = 0;
 
 start_run = function(_d) {
     global.yom_diff = _d; yom_save_prefs();

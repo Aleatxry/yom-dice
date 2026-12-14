@@ -1,39 +1,47 @@
-// obj_yom_play — จอเล่น (ห้อง 360 × 720) แยกเป็น event ตามหัวข้อ
+// obj_yom_play — จอเล่น แนวนอน 1280 x 720 (ธีม Cathedral Crimson) แยกเป็น event ตามหัวข้อ
 // กติกา/ศัตรู/relic อ่านจาก global.yom_rules (สร้างจาก rules.json ***ค่าทั้งหมดเป็นร่างชั่วคราว***)
-// Needs a font asset named fnt_main (see SETUP.md)
+// ลำดับการเรียกตัวสุ่ม (yom_rng) ต้องตรงกับ src/game-logic/run.mjs ทุกครั้ง animation เป็นงานภาพอย่างเดียว:
+// ระหว่าง animation ล็อกการกด จึงไม่มีการสุ่มแทรก และลำดับ roll/drop เหมือนเดิม
 
 // ===== Create event =====
 if (!variable_global_exists("yom_ready")) { global.yom_ready = false; global.yom_is_web = false; }
 if (!variable_global_exists("yom_seed0"))  { global.yom_seed0 = 4821; }
+yom_art_init();
 
-state = "wait";   // wait → play → over
+state = "wait";   // wait -> play -> score -> (clear -> play) ... -> over
 sticks = [1,1,1,1,1];
 held   = [false,false,false,false,false];
-relics = [];                 // รหัส relic ที่ถืออยู่ในรอบนี้ (ธรรมดา) พกเข้ารอบจาก NFT ยังไม่ได้ต่อ (ต้องมีหน้าเลือก)
-hell_i = 0; stage_i = 0;   // ขุม 0..7, ด่านในขุม 0..9 (9 = บอส)
+tumble = [false,false,false,false,false];   // ก้านที่กำลังสั่น (ภาพ)
+relics = [];                 // รหัส relic ที่ถืออยู่ในรอบนี้ พก NFT เข้ารอบยังไม่ได้ต่อ (ต้องมีหน้าเลือก)
+hell_i = 0; stage_i = 0;     // ขุม 0..7, ด่านในขุม 0..9 (9 = บอส)
 is_boss = false; stage_score = 0; run_score = 0;
-hands_left = 0; shakes_left = 0; shakes_per_hand = 3; max_hold = 5; target = 0;
+hands_left = 0; shakes_left = 0; max_hold = 5; target = 1;
 enemy_name = ""; enemy_effect = ""; enemy_fx = [];
-last = undefined;            // ผลมือที่ตีล่าสุด
+last = undefined;            // ผลมือที่กำลังคิดแต้ม
 actions = [];                // บันทึกการเล่น: เขย่าใหม่ = มาสก์ก้านที่ค้างไว้ (0–31) · ตีมือ = 32
-result_text = "";
-note = ""; note_t = 0;       // notice text, e.g. relic obtained
+result_text = ""; won = false;
+note = ""; note_t = 0;
+// ภาพเคลื่อนไหว (วินาที)
+tm = 0; shake_t = 0; anim_t = 0; hit_done = false;
+flash_t = 0; kb_t = 0; float_t = 0; float_txt = ""; scr_shake = 0; pop_t = 0;
+enemy_in = 0; dying = 0; over_t = 0; bar_shown = 0; burst_done = false;
+SHAKE_TIME = 0.55;
 
 begin_stage = function() {
     var info = yom_stage_info(hell_i, stage_i);
     var p = yom_stage_params(hell_i, stage_i, relics);
-    hands_left = p.hands; shakes_per_hand = p.shakes; max_hold = p.max_hold;
-    stage_score = 0; target = info.target; is_boss = info.boss;
+    hands_left = p.hands; max_hold = p.max_hold;
+    stage_score = 0; bar_shown = 0; target = info.target; is_boss = info.boss;
     enemy_name = info.enemy.name; enemy_fx = info.enemy.effects; enemy_effect = yom_enemy_text(info.enemy.effects);
+    enemy_in = 0; dying = 0; burst_done = false;
 };
 
 // ลำดับการสุ่ม (JS ต้องเหมือนกัน): เริ่มมือ = สุ่ม 5 ก้านเรียง 0..4, เขย่าใหม่ = สุ่มเฉพาะก้านที่ไม่ค้างไว้ เรียง 0..4
 roll_all = function() {
-    for (var i = 0; i < 5; i++) sticks[i] = yom_stick();
-    for (var i = 0; i < 5; i++) held[i] = false;
+    for (var i = 0; i < 5; i++) { sticks[i] = yom_stick(); held[i] = false; tumble[i] = true; }
     var p = yom_stage_params(hell_i, stage_i, relics);
     shakes_left = p.shakes;
-    last = undefined;
+    last = undefined; shake_t = SHAKE_TIME;
 };
 
 held_count = function() {
@@ -48,50 +56,33 @@ reroll = function() {
     for (var i = 0; i < 5; i++) { if (held[i]) mask |= (1 << i); else any = true; }
     if (!any) return;
     array_push(actions, mask);
-    for (var i = 0; i < 5; i++) if (!held[i]) sticks[i] = yom_stick();
-    shakes_left--;
+    for (var i = 0; i < 5; i++) { tumble[i] = !held[i]; if (!held[i]) sticks[i] = yom_stick(); }
+    shakes_left--; shake_t = SHAKE_TIME;
 };
 
 end_run = function(_win) {
-    state = "over";
-    result_text = _win ? "All 8 hells cleared" : "Fell in hell " + string(hell_i + 1);
+    state = "over"; over_t = 0; won = _win;
+    result_text = _win ? "ALL 8 HELLS CLEARED" : "FELL IN HELL " + string(hell_i + 1);
     yom_report_end(_win, hell_i + 1, run_score, actions);
     yom_record_run(_win, run_score);
 };
 
+// ตีมือ: คิดแต้มทันที แต่บวกแต้ม/ตัดสินผลหลัง animation (ไม่มีการสุ่มระหว่างนั้น)
 play_hand = function() {
-    var r = yom_score_hand(sticks, enemy_fx, relics, hands_left == 1);
-    last = r;
+    last = yom_score_hand(sticks, enemy_fx, relics, hands_left == 1);
     array_push(actions, 32);
-    stage_score += r.total;
-    run_score   += r.total;
-    hands_left--;
-    if (stage_score >= target) {
-        var last_stage = global.yom_rules.stages.perHell - 1;
-        if (stage_i == last_stage) yom_report_stage(hell_i + 1, run_score);   // รายงานเมื่อจบขุม
-        if (hell_i == array_length(global.yom_rules.hells) - 1 && stage_i == last_stage) { end_run(true); return; }
-        // ผ่านด่านที่ 5 หรือบอส: อาจได้ relic ธรรมดา (สุ่มจาก seed ของรอบ ตรวจย้อนหลังได้)
-        note = "";
-        if (yom_drop_after(hell_i, stage_i)) {
-            var drop = yom_roll_plain_drop(hell_i + 1);
-            if (drop != "" && array_length(relics) < global.yom_rules.maxRelics) {
-                array_push(relics, drop);
-                note = "Relic obtained: " + yom_relic(drop).name; note_t = game_get_speed(gamespeed_fps) * 4;
-            }
-        }
-        stage_i++;
-        if (stage_i >= global.yom_rules.stages.perHell) { stage_i = 0; hell_i++; }
-        begin_stage();
-        roll_all();
-    } else if (hands_left <= 0) {
-        end_run(false);
-    } else {
-        var keep = last; roll_all(); last = keep;
-    }
+    state = "score"; anim_t = 0; hit_done = false; pop_t = 0.3;
 };
 
 // ===== Step event =====
-if (note_t > 0) note_t--;
+var dt = min(delta_time / 1000000, 0.05);
+tm += dt;
+note_t = max(0, note_t - dt); shake_t = max(0, shake_t - dt); pop_t = max(0, pop_t - dt);
+flash_t = max(0, flash_t - dt); kb_t = max(0, kb_t - dt); float_t = max(0, float_t - dt);
+scr_shake = max(0, scr_shake - dt * 24);
+enemy_in = min(1, enemy_in + dt * 1.8);
+bar_shown = lerp(bar_shown, stage_score, min(1, dt * 7));
+
 if (state == "wait") {
     // บนเว็บรอ init จากหน้าเว็บ ในโหมดทดสอบใน GameMaker เริ่มเองด้วย seed 4821
     if (global.yom_ready || !global.yom_is_web) {
@@ -101,115 +92,231 @@ if (state == "wait") {
         state = "play";
     }
 }
-else if (state == "play" && mouse_check_button_pressed(mb_left)) {
-    // แตะก้านเพื่อค้างไว้/ปล่อย (ศัตรูบางตัวจำกัดจำนวนก้านที่ค้างได้)
+else if (state == "play" && shake_t <= 0) {
+    // แตะก้านเพื่อค้างไว้/ปล่อย (ศัตรูบางตัวจำกัดจำนวนก้านที่ค้างได้) คีย์ลัด: 1–5 ค้าง, Space ตีมือ, R เขย่า
     for (var i = 0; i < 5; i++) {
-        var sx = 20 + i * 64;
-        if (point_in_rectangle(mouse_x, mouse_y, sx, 322, sx + 44, 470)) {
+        var sx = 454 + i * 80;
+        var hit_stick = mouse_check_button_pressed(mb_left) && point_in_rectangle(mouse_x, mouse_y, sx - 6, 462, sx + 58, 612);
+        if (hit_stick || keyboard_check_pressed(ord(string(i + 1)))) {
             if (held[i]) held[i] = false;
             else if (held_count() < max_hold) held[i] = true;
         }
     }
-    if (point_in_rectangle(mouse_x, mouse_y, 16, 596, 174, 652)) play_hand();           // ตีมือ
-    else if (point_in_rectangle(mouse_x, mouse_y, 186, 596, 344, 652)) reroll();        // เขย่าใหม่
+    if ((mouse_check_button_pressed(mb_left) && point_in_rectangle(mouse_x, mouse_y, 428, 636, 632, 696)) || keyboard_check_pressed(vk_space)) play_hand();
+    else if ((mouse_check_button_pressed(mb_left) && point_in_rectangle(mouse_x, mouse_y, 648, 636, 852, 696)) || keyboard_check_pressed(ord("R"))) reroll();
 }
+else if (state == "score") {
+    anim_t += dt;
+    if (!hit_done && anim_t >= 0.7) {
+        hit_done = true;
+        stage_score += last.total; run_score += last.total; hands_left--;
+        flash_t = 0.12; kb_t = 0.25; scr_shake = 6; float_t = 1.1; float_txt = "-" + string(last.total);
+        yom_parts_burst(320, 90, 14, global.pa_accent);
+    }
+    if (anim_t >= 1.3) {
+        var last_stage = global.yom_rules.stages.perHell - 1;
+        if (stage_score >= target) {
+            if (stage_i == last_stage) yom_report_stage(hell_i + 1, run_score);   // รายงานเมื่อจบขุม
+            if (hell_i == array_length(global.yom_rules.hells) - 1 && stage_i == last_stage) { end_run(true); }
+            else {
+                // ผ่านด่านที่ 5 หรือบอส: อาจได้ relic ธรรมดา (สุ่มจาก seed ของรอบ ตรวจย้อนหลังได้)
+                if (yom_drop_after(hell_i, stage_i)) {
+                    var drop = yom_roll_plain_drop(hell_i + 1);
+                    if (drop != "" && array_length(relics) < global.yom_rules.maxRelics) {
+                        array_push(relics, drop);
+                        note = "RELIC FOUND: " + yom_relic(drop).name; note_t = 3.5;
+                    }
+                }
+                state = "clear"; anim_t = 0;
+            }
+        }
+        else if (hands_left <= 0) end_run(false);
+        else { roll_all(); state = "play"; }
+    }
+}
+else if (state == "clear") {
+    anim_t += dt;
+    dying = min(1, anim_t / 0.7);
+    if (!burst_done) { burst_done = true; yom_parts_burst(320, 80, 50, global.pa_eye); }
+    if (anim_t >= 1.4) {
+        stage_i++;
+        if (stage_i >= global.yom_rules.stages.perHell) { stage_i = 0; hell_i++; }
+        begin_stage();
+        roll_all();
+        state = "play";
+    }
+}
+else if (state == "over") over_t += dt;
 
 // ===== Draw event =====
 yom_use_font();
-draw_set_color(global.c_bg); draw_rectangle(0, 0, 360, 720, false);
-
-if (state == "wait") {
-    draw_set_halign(fa_center); draw_set_color(global.c_dim);
-    draw_text(180, 340, "Waiting for run...");
-    draw_set_halign(fa_left); exit;
-}
-
 var hell = global.yom_rules.hells[hell_i];
-// หัว: ขุม + ชื่อ
-draw_set_halign(fa_left); draw_set_color(global.c_hi);
-draw_text(16, 14, "Hell " + string(hell_i + 1) + " / 8  -  Stage " + string(stage_i + 1) + " / 10");
-draw_set_halign(fa_right); draw_set_color(global.c_dim);
-draw_text(344, 14, hell.name);
+var tint = make_color_rgb(hell.tint[0], hell.tint[1], hell.tint[2]);
+var ox = 0, oy = 0;
+if (scr_shake > 0) { ox = irandom_range(-scr_shake, scr_shake); oy = irandom_range(-scr_shake, scr_shake); }
 
-// ศัตรู (ที่ว่างสำหรับ sprite จริง: draw_sprite(spr_enemy_xx, 0, 180, 40))
-// palette swap: ภาพศัตรูชุดเดียว เปลี่ยนสีตามขุม (ตอนนี้ใช้สีพื้นแทนภาพ)
-var tn = hell.tint;
-draw_set_color(make_color_rgb(tn[0] * 0.45, tn[1] * 0.45, tn[2] * 0.45)); draw_rectangle(132, 40, 228, 144, false);
-draw_set_color(is_boss ? global.c_ember : global.c_line);  draw_rectangle(132, 40, 228, 144, true);
-draw_set_halign(fa_center); draw_set_color(global.c_dim);
-draw_text(180, 84, "Enemy art\n(placeholder)");
-if (is_boss) { draw_set_color(global.c_ember); draw_text(180, 46, "BOSS"); draw_set_color(global.c_dim); }
-draw_set_color(global.c_hi);  draw_text(180, 150, enemy_name);
-draw_set_color(global.c_dim); draw_text_ext(180, 172, "Effect: " + enemy_effect, 18, 328);
+// ---- ฉาก + ศัตรู (ครึ่งความละเอียด)
+yom_art_begin();
+yom_scene_cathedral(tm, tint);
+if (state != "wait") {
+    var px = 4, ew = 24 * px, eh = 28 * px;
+    var ea = yom_ease(enemy_in) * (1 - dying);
+    var ex = 320 - ew / 2 + (kb_t > 0 ? 4 : 0);
+    var ey = 134 - eh + round(sin(tm * 2.2) * 1.5) + round((1 - yom_ease(enemy_in)) * 24) + round(dying * 24);
+    if (is_boss) yom_glow(320, 80, 80, global.pa_boss_eye, (0.22 + 0.06 * sin(tm * 3)) * ea);
+    draw_set_alpha(0.45 * ea); draw_set_colour(c_black); draw_ellipse(274, 132, 366, 140, false); draw_set_alpha(1);
+    var body = merge_colour(global.pa_enemy, tint, 0.25);
+    var hitflash = flash_t > 0 || (dying > 0 && dying < 0.15);
+    yom_draw_enemy(ex, ey, px, body, is_boss ? global.pa_boss_eye : global.pa_eye, hitflash, yom_fmod(tm, 3.3) < 0.12, ea);
+}
+yom_parts_draw();
+yom_art_end(ox, oy);
+yom_vignette();
 
-// แถบเป้าแต้ม
-var _fr = clamp(stage_score / target, 0, 1);
-draw_set_color(global.c_line);  draw_rectangle(16, 214, 344, 226, false);
-draw_set_color(global.c_ember); draw_rectangle(16, 214, 16 + 328 * _fr, 226, false);
-draw_set_halign(fa_left);  draw_set_color(global.c_dim); draw_text(16, 228, string(stage_score));
-draw_set_halign(fa_right);                        draw_text(344, 228, "Target " + string(target));
+if (state == "wait") { yom_txt(640, 360, "Waiting for run...", global.c_dim, 2, fa_center); exit; }
 
-// กล่อง แต้ม × ตัวคูณ = รวม
-var pv = (last != undefined) ? last : yom_score_hand(sticks, enemy_fx, relics, hands_left == 1);
-var nm = pv.name + ((last != undefined) ? "" : " (preview)");
-var pt = string(pv.point), mu = "x" + string(pv.mult), tt = string(pv.total);
-var bx = [16, 112, 208], bw = [88, 88, 136], lb = ["Points","Mult","Total"], vl = [pt, mu, tt];
+// ---- แผงกลาง
+yom_notch(412, 284, 456, 424, 12, global.pa_panel, 0.95, global.pa_trim);
+yom_notch(418, 290, 444, 412, 10, global.pa_panel, 0, global.pa_line);
+draw_set_colour(global.pa_trim);
+draw_triangle(424, 284, 436, 284, 430, 262, false); draw_triangle(844, 284, 856, 284, 850, 262, false);
+draw_triangle(630, 284, 640, 274, 650, 284, false); draw_triangle(630, 284, 640, 294, 650, 284, false);
+
+var cxs = [432, 572, 712], cws = [132, 132, 136];
+var row1 = [string(hell_i + 1) + "/8", string(stage_i + 1) + "/10", string(target)];
+var lb1 = ["HELL", is_boss ? "BOSS" : "STAGE", "TARGET"];
+var lb2 = ["POINTS", "MULT", "TOTAL"];
+var pop_total = (state == "score" && anim_t > 0.6 && anim_t < 0.8);
 for (var i = 0; i < 3; i++) {
-    draw_set_color(global.c_panel); draw_rectangle(bx[i], 256, bx[i] + bw[i], 308, false);
-    draw_set_color(global.c_line);  draw_rectangle(bx[i], 256, bx[i] + bw[i], 308, true);
-    draw_set_halign(fa_center);
-    draw_set_color(global.c_dim); draw_text(bx[i] + bw[i] / 2, 258, lb[i]);
-    draw_set_color(global.c_hi);  draw_text(bx[i] + bw[i] / 2, 280, vl[i]);
+    var cc = cxs[i] + cws[i] / 2;
+    yom_txt(cc, 300, lb1[i], (i == 1 && is_boss) ? global.pa_boss_eye : global.c_dim, 1, fa_center);
+    yom_notch(cxs[i], 312, cws[i], 38, 6, global.c_ink, 0.7, global.c_line);
+    yom_txt(cc, 331, row1[i], global.c_hi, 2, fa_center);
+    yom_txt(cc, 386, lb2[i], global.c_dim, 1, fa_center);
+    yom_notch(cxs[i], 396, cws[i], 48, 6, global.c_ink, 0.7, (i == 2 && pop_total) ? global.pa_accent : global.c_line);
+    draw_set_colour(global.pa_trim); draw_rectangle(cc - 6, 394, cc + 6, 397, false);
 }
-draw_set_halign(fa_center); draw_set_color(global.c_dim);
-draw_text(180, 310, nm);
+// แถบเป้าแต้ม
+draw_set_colour(global.c_ink); draw_rectangle(432, 362, 848, 372, false);
+draw_set_colour(global.pa_bar); draw_rectangle(432, 362, 432 + 416 * clamp(bar_shown / target, 0, 1), 372, false);
+if (flash_t > 0 || (float_t > 0.8)) { draw_set_alpha(0.5); draw_set_colour(global.pa_white); draw_rectangle(432, 362, 432 + 416 * clamp(bar_shown / target, 0, 1), 372, false); draw_set_alpha(1); }
 
-// ไม้เซียมซี 5 ก้าน (ที่ว่างสำหรับ sprite: draw_sprite(spr_stick, sticks[i]-1, sx, sy))
+// แต้ม × ตัวคูณ = รวม (นับขึ้นตอนตีมือ / ตัวอย่างจางๆ ตอนเลือก)
+var v_pt = "-", v_mu = "-", v_tt = "-", hand_lbl = "", vcol = global.c_dim;
+if (state == "score" && last != undefined) {
+    vcol = global.c_hi;
+    v_pt = string(round(last.point * yom_ease(anim_t / 0.4)));
+    if (anim_t > 0.25) v_mu = "x" + string(last.mult);
+    if (anim_t > 0.4) v_tt = string(round(last.total * yom_ease((anim_t - 0.4) / 0.3)));
+    hand_lbl = string_upper(last.name);
+} else if (state == "play" && shake_t <= 0) {
+    var pv = yom_score_hand(sticks, enemy_fx, relics, hands_left == 1);
+    v_pt = string(pv.point); v_mu = "x" + string(pv.mult); v_tt = string(pv.total);
+    hand_lbl = pv.name + " (preview)";
+}
+var vals = [v_pt, v_mu, v_tt];
+for (var i = 0; i < 3; i++) {
+    var big = (i == 2 && pop_total) ? 4 : 3;
+    yom_txt(cxs[i] + cws[i] / 2, 420, vals[i], (i == 2 && state == "score" && anim_t > 0.4) ? global.pa_accent : vcol, big, fa_center);
+}
+if (state == "play" && shake_t > 0) yom_txt(640, 462, "shaking...", global.c_dim, 1, fa_center);
+else if (state == "score") {
+    var sc = (pop_t > 0) ? 2 + pop_t * 2 : 2;
+    yom_txt(640, 462, hand_lbl, global.pa_accent, sc, fa_center);
+} else if (hand_lbl != "") yom_txt(640, 462, hand_lbl, global.c_dim, 1, fa_center);
+
+// ไม้เซียมซี 5 ก้านในกระบอก
+draw_set_colour(yom_shade(global.pa_tube, -0.5)); draw_ellipse(432, 568, 848, 586, false);
 for (var i = 0; i < 5; i++) {
-    var sx = 20 + i * 64, sy = held[i] ? 330 : 346;
-    draw_set_color(global.c_ochre); draw_rectangle(sx, sy, sx + 44, 470, false);
-    draw_set_color(global.c_ember); draw_rectangle(sx, sy, sx + 44, sy + 34, false);
-    draw_set_color(global.c_ink);   draw_rectangle(sx, sy, sx + 44, 470, true);
-    draw_set_halign(fa_center); draw_set_color(global.c_hi);
-    draw_text(sx + 22, sy + 6, string(sticks[i]));
+    var sx = 454 + i * 80, sy = held[i] ? 476 : 492, show_v = sticks[i];
+    if (tumble[i] && shake_t > 0.15) {
+        sx += round(sin(tm * 60 + i * 7) * 3); sy -= round(abs(sin(tm * 22 + i)) * 20); show_v = irandom_range(1, 6);
+    } else if (tumble[i] && shake_t > 0) {
+        var k = 1 - shake_t / 0.15; sy -= round(abs(cos(k * pi * 1.5)) * (1 - k) * 18);
+    }
+    var hov = state == "play" && shake_t <= 0 && point_in_rectangle(mouse_x, mouse_y, sx - 6, 462, sx + 58, 612);
+    if (held[i]) yom_glow(sx + 26, sy + 20, 46, global.pa_accent, 0.2 + 0.06 * sin(tm * 4));
+    draw_set_colour(global.pa_stick); draw_rectangle(sx, sy, sx + 51, sy + 119, false);
+    draw_set_colour(yom_shade(global.pa_stick, -0.18)); draw_rectangle(sx + 42, sy, sx + 51, sy + 119, false);
+    draw_set_colour(global.pa_tip); draw_rectangle(sx, sy, sx + 51, sy + 17, false);
+    draw_set_colour(global.pa_trim); draw_rectangle(sx, sy + 18, sx + 51, sy + 19, false);
+    var oc = held[i] ? global.pa_accent : (hov ? global.pa_trim : global.pa_ink);
+    yom_notch(sx, sy, 51, 119, 0, c_black, 0, oc);
+    yom_txt(sx + 26, sy + 52, string(show_v), global.pa_ink, 3, fa_center);
+    if (held[i]) yom_txt(sx + 26, sy - 10, "HELD", global.pa_accent, 1, fa_center);
 }
-// กระบอก
-draw_set_color(make_color_rgb(88,57,47)); draw_rectangle(10, 440, 350, 496, false);
-draw_set_color(global.c_ink); draw_rectangle(10, 440, 350, 496, true);
-for (var i = 0; i < 5; i++) if (held[i]) {
-    draw_set_halign(fa_center); draw_set_color(global.c_ochre); draw_text(20 + i * 64 + 22, 456, "HELD");
-}
-draw_set_halign(fa_center); draw_set_color(global.c_dim);
-draw_text(180, 500, "Hold " + string(held_count()) + " / " + string(max_hold) + " sticks");
+var tsx = (shake_t > 0.15) ? round(sin(tm * 50) * 2) : 0;
+draw_set_colour(global.pa_tube); draw_rectangle(428 + tsx, 580, 852 + tsx, 624, false);
+draw_set_colour(yom_shade(global.pa_tube, 0.12)); draw_rectangle(428 + tsx, 580, 852 + tsx, 583, false);
+draw_set_colour(global.pa_trim); draw_rectangle(428 + tsx, 586, 852 + tsx, 589, false); draw_rectangle(428 + tsx, 614, 852 + tsx, 617, false);
+for (var dx = 444; dx < 852; dx += 32) { draw_triangle(dx - 8 + tsx, 602, dx + tsx, 594, dx + 8 + tsx, 602, false); draw_triangle(dx - 8 + tsx, 602, dx + tsx, 610, dx + 8 + tsx, 602, false); }
+draw_set_colour(yom_shade(global.pa_tube, -0.35)); draw_rectangle(428 + tsx, 620, 852 + tsx, 624, false);
+draw_set_halign(fa_center); draw_set_colour(global.c_dim);
+yom_txt(640, 630, "Hold " + string(held_count()) + " / " + string(max_hold), global.c_dim, 1, fa_center);
 
-// ช่องเครื่องราง 5 ช่อง (แสดงชื่อย่อ)
-for (var i = 0; i < 5; i++) {
-    var rx = 16 + i * 68, has = i < array_length(relics);
-    draw_set_color(global.c_panel); draw_rectangle(rx, 524, rx + 56, 580, false);
-    draw_set_color(has ? global.c_ochre : global.c_line);  draw_rectangle(rx, 524, rx + 56, 580, true);
-    draw_set_halign(fa_center); draw_set_color(has ? global.c_hi : global.c_dim);
-    draw_text(rx + 28, 544, has ? string_copy(yom_relic(relics[i]).name, 1, 6) : "-");
-}
-if (array_length(relics) > 5) { draw_set_halign(fa_right); draw_set_color(global.c_dim); draw_text(344, 582, "+" + string(array_length(relics) - 5)); }
-if (note_t > 0) { draw_set_halign(fa_center); draw_set_color(global.c_ochre); draw_text(180, 560, note); }
+// ปุ่ม (ล็อกระหว่าง animation)
+var can = state == "play" && shake_t <= 0;
+yom_btn(428, 636, 632, 696, "PLAY HAND", string(hands_left) + " left  [Space]", can);
+yom_btn(648, 636, 852, 696, "SHAKE", string(shakes_left) + " left  [R]", can && shakes_left > 0);
 
-// ปุ่ม
-var bl = [16, 186], bn = ["Play Hand","Shake"], bs = [string(hands_left) + " left", string(shakes_left) + " left"];
-for (var i = 0; i < 2; i++) {
-    var dis = (i == 1 && shakes_left <= 0) || state == "over";
-    draw_set_color(global.c_panel); draw_rectangle(bl[i], 596, bl[i] + 158, 652, false);
-    draw_set_color(dis ? global.c_line : global.c_dim); draw_rectangle(bl[i], 596, bl[i] + 158, 652, true);
-    draw_set_halign(fa_center); draw_set_color(dis ? global.c_line : global.c_hi);
-    draw_text(bl[i] + 79, 604, bn[i]);
-    draw_set_color(global.c_dim); draw_text(bl[i] + 79, 626, bs[i]);
+// ---- แผงซ้าย: relic
+yom_notch(52, 300, 324, 300, 10, global.pa_panel, 0.86, global.c_line);
+yom_txt(76, 324, "RELICS  " + string(array_length(relics)) + "/" + string(global.yom_rules.maxRelics), global.c_hi, 2, fa_left);
+for (var i = 0; i < 10; i++) {
+    var rx = 72 + (i mod 5) * 58, ry = 348 + floor(i / 5) * 60, has = i < array_length(relics);
+    draw_set_colour(yom_shade(global.pa_panel, -0.3));
+    draw_rectangle(rx, ry, rx + 43, ry + 31, false); draw_triangle(rx, ry + 31, rx + 43, ry + 31, rx + 22, ry + 51, false);
+    draw_set_colour(has ? global.pa_trim : global.c_line);
+    draw_line_width(rx, ry, rx + 43, ry, 2); draw_line_width(rx, ry, rx, ry + 31, 2); draw_line_width(rx + 43, ry, rx + 43, ry + 31, 2);
+    draw_line_width(rx, ry + 31, rx + 22, ry + 51, 2); draw_line_width(rx + 43, ry + 31, rx + 22, ry + 51, 2);
+    if (has) {
+        yom_glow(rx + 22, ry + 20, 24, global.pa_accent, 0.22 + 0.08 * sin(tm * 2 + i));
+        draw_set_colour(global.pa_accent); draw_rectangle(rx + 16, ry + 12, rx + 27, ry + 23, false);
+        draw_set_colour(global.pa_panel); draw_rectangle(rx + 20, ry + 16, rx + 23, ry + 19, false);
+    }
 }
+var nshow = min(2, array_length(relics));
+for (var j = 0; j < nshow; j++) {
+    var rl = yom_relic(relics[array_length(relics) - 1 - j]);
+    yom_txt(76, 486 + j * 50, rl.name, global.pa_trim, 1, fa_left);
+    draw_set_colour(global.c_dim); draw_text_ext(76, 498 + j * 50, rl.desc, 14, 290);
+}
+if (array_length(relics) == 0) { draw_set_colour(global.c_dim); draw_text_ext(76, 486, "Clear stage 5 and the boss of each hell for a chance at a relic.", 16, 290); }
 
+// ---- แผงขวา: ศัตรู + ขุม
+yom_notch(904, 300, 324, 300, 10, global.pa_panel, 0.86, global.c_line);
+yom_txt(928, 330, string_upper(enemy_name), is_boss ? global.pa_boss_eye : global.c_hi, 2, fa_left);
+if (is_boss) yom_txt(1204, 330, "BOSS", global.pa_boss_eye, 1, fa_right);
+draw_set_colour(global.c_dim); draw_text_ext(928, 350, enemy_effect, 16, 280);
+yom_txt(928, 420, string_upper(hell.name), global.pa_trim, 2, fa_left);
+yom_txt(928, 446, "Hell " + string(hell_i + 1) + " of 8", global.c_dim, 1, fa_left);
+var left_to_boss = global.yom_rules.stages.perHell - 1 - stage_i;
+yom_txt(928, 470, is_boss ? "Defeat the boss to leave this hell" : "Boss in " + string(left_to_boss) + " stages", global.c_dim, 1, fa_left);
+yom_txt(928, 540, "RUN SCORE", global.c_dim, 1, fa_left);
+yom_txt(928, 566, string(run_score), global.c_hi, 2, fa_left);
+draw_set_colour(global.c_dim); draw_text_ext(56, 616, "Click a stick (or 1-5) to hold it.", 16, 330);
+
+// ---- ตัวเลขดาเมจ, ป้ายผ่านด่าน, relic ที่ได้
+if (float_t > 0) {
+    var fk = 1 - float_t / 1.1;
+    draw_set_alpha(1 - fk); yom_txt(640 + 60 * fk, 200 - 60 * yom_ease(fk), float_txt, global.pa_accent, 3, fa_center); draw_set_alpha(1);
+}
+if (state == "clear") {
+    var ca = min(1, anim_t * 3) * (anim_t > 1.1 ? (1.4 - anim_t) / 0.3 : 1);
+    draw_set_alpha(ca);
+    yom_txt(640, 160, (stage_i == global.yom_rules.stages.perHell - 1) ? "HELL CLEARED" : "STAGE CLEARED", global.pa_trim, 4, fa_center);
+    draw_set_alpha(1);
+}
+if (note_t > 0) { draw_set_alpha(min(1, note_t)); yom_txt(640, 250, note, global.pa_eye, 2, fa_center); draw_set_alpha(1); }
+
+// ---- จบรอบ
 if (state == "over") {
-    draw_set_alpha(0.75); draw_set_color(global.c_ink); draw_rectangle(0, 0, 360, 720, false); draw_set_alpha(1);
-    draw_set_halign(fa_center); draw_set_color(global.c_hi);
-    draw_text(180, 320, result_text);
-    draw_set_color(global.c_dim); draw_text(180, 350, "Total score " + string(run_score));
-    if (yom_btn(60, 420, 300, 476, "Back to Menu", "", true)) {
+    var oa = min(1, over_t * 2);
+    draw_set_alpha(0.78 * oa); draw_set_colour(global.c_ink); draw_rectangle(0, 0, 1280, 720, false); draw_set_alpha(oa);
+    yom_txt(640, 250, result_text, won ? global.pa_trim : global.pa_boss_eye, 4, fa_center);
+    yom_txt(640, 320, "Total score " + string(run_score), global.c_hi, 2, fa_center);
+    draw_set_alpha(1);
+    if (over_t > 0.6 && yom_btn(520, 400, 760, 460, "Back to Menu", "", true)) {
         global.yom_ready = false;   // รอบถัดไปต้องขอ runId ใหม่จากเว็บ
         instance_destroy();
     }

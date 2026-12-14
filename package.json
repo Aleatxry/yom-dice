@@ -8,7 +8,8 @@
     "sync:bridge": "cp gamemaker/yom_bridge.js public/dev/yom_bridge.js && cp src/bridge/protocol.mjs public/dev/protocol.mjs && cp src/bridge/guard.mjs public/dev/guard.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
-    "gen:gml": "node scripts/gen-gml.mjs"
+    "gen:gml": "node scripts/gen-gml.mjs",
+    "split:gml": "node scripts/split-events.mjs"
   },
   "dependencies": {
     "@privy-io/react-auth": "^3.53.1",

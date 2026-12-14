@@ -6,6 +6,7 @@
 1. ใน GameMaker: คลิกขวาที่ Extensions → Create Extension ตั้งชื่อ `YomBridge`
 2. Add file → เลือก `gamemaker/yom_bridge.js` ใน repo (ไฟล์นี้ใช้กับ export HTML5 เท่านั้น)
 3. เพิ่ม function 2 ตัวในหน้า Extension (ชื่อ External name ต้องตรงกับชื่อ function):
+   - `yom_in_frame()` คืนค่า number (1 = ถูกฝังในหน้าเว็บ, 0 = เปิดตรงๆ)
    - `yom_poll()` คืนค่า string
    - `yom_send(json)` รับ string 1 ตัว คืนค่า number
 4. ตั้ง Target เป็น HTML5 เท่านั้น (บน Windows/Mac ที่ไม่ใช่เว็บ function จะไม่มี ให้ครอบด้วย `if (os_browser != browser_not_a_browser)`)

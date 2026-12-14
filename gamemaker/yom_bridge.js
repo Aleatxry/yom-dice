@@ -13,6 +13,9 @@
   // GML: yom_poll() คืนข้อความ JSON 1 ข้อความ หรือ "" ถ้าไม่มี (เรียกใน Step event)
   window.yom_poll = function () { return queue.length ? queue.shift() : ""; };
 
+  // GML: yom_in_frame() คืน 1 ถ้าเกมถูกฝังในหน้าเว็บของเรา (iframe) 0 ถ้าเปิดเกมตรงๆ (โหมดทดสอบ ไม่ต้องรอเว็บ)
+  window.yom_in_frame = function () { return window.parent !== window ? 1 : 0; };
+
   // GML: yom_send(json_stringify(struct)) ส่งข้อความไปหน้าเว็บ คืน 1 ถ้าส่งได้
   window.yom_send = function (jsonString) {
     try {

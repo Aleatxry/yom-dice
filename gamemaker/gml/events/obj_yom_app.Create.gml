@@ -1,0 +1,18 @@
+yom_colors_init();
+yom_load_prefs();
+screen = "menu";        // menu | settings | stats | skin | waiting
+wait_t = 0;
+
+start_run = function(_d) {
+    global.yom_diff = _d; yom_save_prefs();
+    if (global.yom_is_web) {
+        // ขอเว็บออก runId/seed จริง (เว็บจะตอบ init เมื่อผู้เล่นล็อกอินแล้ว)
+        global.yom_ready = false;
+        yom_send(json_stringify({ type: "start", difficulty: _d }));
+        screen = "waiting"; wait_t = 0;
+    } else {
+        // ทดสอบใน GameMaker: ข้ามเว็บ ใช้ seed 4821
+        screen = "menu";
+        instance_create_depth(0, 0, -10, obj_yom_play);
+    }
+};

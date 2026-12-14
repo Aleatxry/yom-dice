@@ -239,3 +239,70 @@ function yom_vignette() {
     yom_grad_quad(0, 0, 1280, 140, a * 0.8, a * 0.8, 0, 0);
     yom_grad_quad(0, 610, 1280, 720, 0, 0, a, a);
 }
+
+// ---- ภาพศัตรูจริงจากทีม (ข้อมูลใน scr_yom_sprites สร้างด้วย scripts/gen-sprites.mjs)
+// สร้าง sprite ตอนใช้ครั้งแรก แยกตามขุม: ขุม 1 ใช้สีต้นฉบับ ขุมอื่นเปลี่ยนสีตามสีประจำขุม (palette swap) แล้วเก็บไว้ใช้ซ้ำ
+function yom_b91(_b) { return _b - 35 - ((_b > 92) ? 1 : 0); }
+
+// สีเทา/ดำรับสีของขุม, สีที่มีสีสันเปลี่ยนเฉดตามขุม, แดงจัด (ตา เลือด) คงไว้เป็นเอกลักษณ์
+function yom_recolor(_c, _tint) {
+    var th = colour_get_hue(_tint);
+    var h = colour_get_hue(_c), s = colour_get_saturation(_c), v = colour_get_value(_c);
+    if (s > 150 && v > 80 && (h < 14 || h > 240)) return _c;
+    if (s < 60) return make_colour_hsv(th, 70 + s * 0.5, min(255, 18 + v * 0.93));
+    return make_colour_hsv(th, s * 0.85, v);
+}
+
+// คืน sprite ของศัตรูชื่อ _name ในขุม _hell หรือ -1 ถ้ายังไม่มีภาพ (ใช้เงาชั่วคราวแทน) ต้องเรียกใน Draw event นอก surface อื่น
+function yom_enemy_sprite(_name, _hell) {
+    if (!variable_global_exists("yom_spr_data")) yom_sprite_data_init();
+    if (!variable_global_exists("yom_spr_cache")) global.yom_spr_cache = {};
+    var d = global.yom_spr_data[$ _name];
+    if (is_undefined(d)) return -1;
+    var key = _name + "#" + string(_hell);
+    var spr = global.yom_spr_cache[$ key];
+    if (!is_undefined(spr) && sprite_exists(spr)) return spr;
+    var t = global.yom_rules.hells[_hell].tint, tint = make_color_rgb(t[0], t[1], t[2]);
+    var n = array_length(d.pal), cols = array_create(n, c_white);
+    for (var i = 1; i < n; i++) {
+        var p = d.pal[i], c = make_color_rgb(p[0], p[1], p[2]);
+        cols[i] = (_hell == 0) ? c : yom_recolor(c, tint);
+    }
+    cols[0] = merge_colour(make_color_rgb(128, 88, 76), tint, 0.3);   // เส้นขอบสว่างรอบตัว ให้เห็นรูปร่างบนพื้นมืด
+    var surf = surface_create(d.w, d.h);
+    surface_set_target(surf);
+    draw_clear_alpha(c_black, 0);
+    draw_set_alpha(1);
+    var s = d.runs, L = string_length(s);
+    for (var i = 1; i <= L; i += 4) {
+        var xx = yom_b91(string_byte_at(s, i)), yy = yom_b91(string_byte_at(s, i + 1));
+        draw_set_colour(cols[yom_b91(string_byte_at(s, i + 3))]);
+        draw_rectangle(xx, yy, xx + yom_b91(string_byte_at(s, i + 2)) - 1, yy, false);
+    }
+    surface_reset_target();
+    spr = sprite_create_from_surface(surf, 0, 0, d.w, d.h, false, false, 0, 0);
+    surface_free(surf);
+    global.yom_spr_cache[$ key] = spr;
+    return spr;
+}
+
+// วาดศัตรูจาก sprite ลง surface ครึ่งความละเอียด: เท้าอยู่ที่ _foot_y กึ่งกลางที่ _cx ขนาด ×2
+// _hit = แฟลชขาวตอนโดนตี, _a = ความทึบ (โผล่/ตาย)
+function yom_draw_enemy_sprite(_spr, _name, _cx, _foot_y, _t, _hit, _a) {
+    var d = global.yom_spr_data[$ _name], sc = 2;
+    var breathe = d.fly ? 0 : 0.025 * sin(_t * 2.2);              // ตัวบนพื้นหายใจ (ยืด-หด)
+    var bob = d.fly ? round(sin(_t * 3.1) * 4) : 0;                // ตัวบินลอยขึ้นลง
+    var sy = sc * (1 + breathe);
+    var x0 = round(_cx - (d.bx0 + d.bx1 + 1) / 2 * sc);
+    var y0 = round(_foot_y - (d.by1 + 1) * sy) + bob;
+    var shw = (d.bx1 - d.bx0) * sc * (d.fly ? 0.5 : 0.8);
+    draw_set_alpha((d.fly ? 0.25 : 0.45) * _a); draw_set_colour(c_black);
+    draw_ellipse(_cx - shw / 2, _foot_y - 4, _cx + shw / 2, _foot_y + 4, false);
+    draw_set_alpha(1);
+    draw_sprite_ext(_spr, 0, x0, y0, sc, sy, 0, c_white, _a);
+    if (_hit) {
+        gpu_set_blendmode(bm_add);
+        repeat (3) draw_sprite_ext(_spr, 0, x0, y0, sc, sy, 0, c_white, _a);
+        gpu_set_blendmode(bm_normal);
+    }
+}

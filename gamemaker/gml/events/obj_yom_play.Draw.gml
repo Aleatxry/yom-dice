@@ -5,9 +5,17 @@ var ox = 0, oy = 0;
 if (scr_shake > 0) { ox = irandom_range(-scr_shake, scr_shake); oy = irandom_range(-scr_shake, scr_shake); }
 
 // ---- ฉาก + ศัตรู (ครึ่งความละเอียด)
+// ภาพศัตรูจริง (ถ้ามี) สร้าง sprite ก่อนเริ่มวาดลง surface ฉาก  บอสยังไม่มีภาพ ใช้เงาชั่วคราว
+var espr = (state == "wait" || is_boss) ? -1 : yom_enemy_sprite(enemy_name, hell_i);
 yom_art_begin();
 yom_scene_cathedral(tm, tint);
-if (state != "wait") {
+if (state != "wait" && espr != -1) {
+    var ea2 = yom_ease(enemy_in) * (1 - dying);
+    var foot = 136 + round((1 - yom_ease(enemy_in)) * 24) + round(dying * 24);
+    yom_glow(320, 90, 70, tint, 0.16 * ea2);   // แสงหลังตัว
+    yom_draw_enemy_sprite(espr, enemy_name, 320 + (kb_t > 0 ? 4 : 0), foot, tm, flash_t > 0 || (dying > 0 && dying < 0.15), ea2);
+}
+else if (state != "wait") {
     var px = 4, ew = 24 * px, eh = 28 * px;
     var ea = yom_ease(enemy_in) * (1 - dying);
     var ex = 320 - ew / 2 + (kb_t > 0 ? 4 : 0);

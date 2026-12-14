@@ -1,0 +1,7 @@
+{
+  "Dung Wraith": { "file": "Worm.png" },
+  "Tortured Soul": { "file": "TortureSpirit.png" },
+  "Iron-Beaked Crow": { "file": "IronBeakCrow.png", "fly": true },
+  "Iron-Beaked Vulture": { "file": "Vulture.png", "fly": true },
+  "Hellhound": { "file": "BigAssDog.png" }
+}

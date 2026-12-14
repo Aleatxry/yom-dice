@@ -9,7 +9,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "gen:gml": "node scripts/gen-gml.mjs",
-    "split:gml": "node scripts/split-events.mjs"
+    "split:gml": "node scripts/split-events.mjs",
+    "gen:sprites": "node scripts/gen-sprites.mjs"
   },
   "dependencies": {
     "@privy-io/react-auth": "^3.53.1",

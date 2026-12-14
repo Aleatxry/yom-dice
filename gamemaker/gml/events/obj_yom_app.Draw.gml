@@ -1,5 +1,5 @@
 if (instance_exists(obj_yom_play)) exit;   // ตอนเล่น จอเล่นวาดเอง
-draw_set_font(fnt_main);
+yom_use_font();
 draw_set_color(global.c_bg); draw_rectangle(0, 0, 360, 720, false);
 draw_set_halign(fa_left); draw_set_valign(fa_top);
 

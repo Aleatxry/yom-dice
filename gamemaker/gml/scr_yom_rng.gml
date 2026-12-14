@@ -9,12 +9,12 @@ function yom_rng_seed(_seed) {
 }
 
 function yom_rng_next() {
-    var x = global.yom_x;
-    x = (x ^ (x << 13)) & $FFFFFFFF; // GML ใช้จำนวนเต็ม 64 บิต ต้องตัดเหลือ 32 บิตทุกครั้ง
-    x = x ^ (x >> 17);
-    x = (x ^ (x << 5)) & $FFFFFFFF;
-    global.yom_x = x;
-    return x;
+    var _v = global.yom_x;   // ห้ามตั้งชื่อ x: เป็นตัวแปรในตัวของ GameMaker
+    _v = (_v ^ (_v << 13)) & $FFFFFFFF; // GML ใช้จำนวนเต็ม 64 บิต ต้องตัดเหลือ 32 บิตทุกครั้ง
+    _v = _v ^ (_v >> 17);
+    _v = (_v ^ (_v << 5)) & $FFFFFFFF;
+    global.yom_x = _v;
+    return _v;
 }
 
 // ไม้เซียมซีหมายเลข 1–6

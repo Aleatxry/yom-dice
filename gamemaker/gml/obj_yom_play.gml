@@ -115,7 +115,7 @@ else if (state == "play" && mouse_check_button_pressed(mb_left)) {
 }
 
 // ===== Draw event =====
-draw_set_font(fnt_main);
+yom_use_font();
 draw_set_color(global.c_bg); draw_rectangle(0, 0, 360, 720, false);
 
 if (state == "wait") {
@@ -143,9 +143,9 @@ draw_set_color(global.c_hi);  draw_text(180, 150, enemy_name);
 draw_set_color(global.c_dim); draw_text_ext(180, 172, "Effect: " + enemy_effect, 18, 328);
 
 // แถบเป้าแต้ม
-var frac = clamp(stage_score / target, 0, 1);
+var _fr = clamp(stage_score / target, 0, 1);
 draw_set_color(global.c_line);  draw_rectangle(16, 214, 344, 226, false);
-draw_set_color(global.c_ember); draw_rectangle(16, 214, 16 + 328 * frac, 226, false);
+draw_set_color(global.c_ember); draw_rectangle(16, 214, 16 + 328 * _fr, 226, false);
 draw_set_halign(fa_left);  draw_set_color(global.c_dim); draw_text(16, 228, string(stage_score));
 draw_set_halign(fa_right);                        draw_text(344, 228, "Target " + string(target));
 

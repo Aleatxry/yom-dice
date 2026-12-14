@@ -74,3 +74,9 @@ function yom_short_addr(_a) {
     if (string_length(_a) < 12) return _a;
     return string_copy(_a, 1, 6) + "..." + string_copy(_a, string_length(_a) - 3, 4);
 }
+
+// ใช้ฟอนต์ fnt_main ถ้ามี (SETUP.md ข้อ 11) ไม่มีก็ใช้ฟอนต์เริ่มต้นของ GameMaker
+function yom_use_font() {
+    var f = asset_get_index("fnt_main");
+    if (f != -1) draw_set_font(f);
+}

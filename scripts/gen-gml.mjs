@@ -3,7 +3,9 @@ import { writeFileSync, readFileSync } from "node:fs";
 import { RULES, scoreHand, stageParams, stageInfo, dropRollAfter, rollPlainDrop } from "../src/game-logic/rules.mjs";
 import { makeRng } from "../src/game-logic/rng.mjs";
 
-const json = JSON.stringify(RULES).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+// GML รับเฉพาะสตริงแบบ "..." (ไม่รับ '...') จึงห่อ JSON เป็นสตริงอีกชั้นด้วย JSON.stringify (escape \" และ \\ ใช้ได้ใน GML)
+if (/[^\x00-\x7F]/.test(JSON.stringify(RULES))) throw new Error("rules.json มีอักษรนอก ASCII: GML string อาจเพี้ยน");
+const json = JSON.stringify(JSON.stringify(RULES));
 // h < 0 = ไม่มีศัตรู; มิฉะนั้นใช้ศัตรูของด่าน (ขุม h, ด่าน 2h % 10) เพื่อให้ทดสอบทั้งศัตรูธรรมดาและบอส
 const stK = (h) => (h === 7 ? 9 : h % 10);
 const eff = (h) => (h < 0 ? [] : stageInfo(h, stK(h)).enemy.effects);
@@ -31,7 +33,7 @@ for (let h = 0; h < 8; h++) for (let k = 0; k < 10; k++) if (dropRollAfter(h, k)
 const out = `// scr_yom_data — ***สร้างอัตโนมัติจาก src/game-logic/rules.json ด้วย npm run gen:gml ห้ามแก้ไฟล์นี้ตรงๆ***
 // (Script asset) ใส่ใน GameMaker ชื่อ scr_yom_data เรียก yom_data_init() ตอนเริ่มเกม
 function yom_data_init() {
-    global.yom_rules = json_parse('${json}');
+    global.yom_rules = json_parse(${json});
 }
 
 // ค่าทดสอบ: JS เป็นตัวคำนวณ GML ต้องได้เท่ากัน เรียก yom_rules_selftest() ดู Output ต้องเห็น "YOM RULES SELFTEST OK"

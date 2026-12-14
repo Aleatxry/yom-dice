@@ -84,9 +84,10 @@ enemy_in = min(1, enemy_in + dt * 1.8);
 bar_shown = lerp(bar_shown, stage_score, min(1, dt * 7));
 
 if (state == "wait") {
-    // บนเว็บรอ init จากหน้าเว็บ ในโหมดทดสอบใน GameMaker เริ่มเองด้วย seed 4821
+    // บนเว็บรอ init จากหน้าเว็บ ในโหมดทดสอบเริ่มเองด้วย seed สุ่ม
     if (global.yom_ready || !global.yom_is_web) {
-        if (!global.yom_is_web) { yom_rng_seed(4821); global.yom_seed0 = 4821; global.run_id = "dev"; }
+        // โหมดทดสอบ (ไม่ผ่านเว็บ): สุ่ม seed ใหม่ทุกรอบ แสดงเลข seed บนจอ ใช้แจ้งบั๊กแล้วเล่นซ้ำได้ (โหมดนี้ไม่ส่งผลไป backend)
+        if (!global.yom_is_web) { randomize(); global.yom_seed0 = irandom_range(1, 2147483646); yom_rng_seed(global.yom_seed0); global.run_id = "dev"; }
         begin_stage();
         roll_all();
         state = "play";
@@ -294,6 +295,7 @@ var left_to_boss = global.yom_rules.stages.perHell - 1 - stage_i;
 yom_txt(928, 470, is_boss ? "Defeat the boss to leave this hell" : "Boss in " + string(left_to_boss) + " stages", global.c_dim, 1, fa_left);
 yom_txt(928, 540, "RUN SCORE", global.c_dim, 1, fa_left);
 yom_txt(928, 566, string(run_score), global.c_hi, 2, fa_left);
+if (!global.yom_is_web) yom_txt(928, 590, "Test seed " + string(global.yom_seed0), global.c_dim, 1, fa_left);
 draw_set_colour(global.c_dim); draw_text_ext(56, 616, "Click a stick (or 1-5) to hold it.", 16, 330);
 
 // ---- ตัวเลขดาเมจ, ป้ายผ่านด่าน, relic ที่ได้

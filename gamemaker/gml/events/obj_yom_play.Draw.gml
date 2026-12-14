@@ -143,6 +143,7 @@ var left_to_boss = global.yom_rules.stages.perHell - 1 - stage_i;
 yom_txt(928, 470, is_boss ? "Defeat the boss to leave this hell" : "Boss in " + string(left_to_boss) + " stages", global.c_dim, 1, fa_left);
 yom_txt(928, 540, "RUN SCORE", global.c_dim, 1, fa_left);
 yom_txt(928, 566, string(run_score), global.c_hi, 2, fa_left);
+if (!global.yom_is_web) yom_txt(928, 590, "Test seed " + string(global.yom_seed0), global.c_dim, 1, fa_left);
 draw_set_colour(global.c_dim); draw_text_ext(56, 616, "Click a stick (or 1-5) to hold it.", 16, 330);
 
 // ---- ตัวเลขดาเมจ, ป้ายผ่านด่าน, relic ที่ได้

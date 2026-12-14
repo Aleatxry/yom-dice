@@ -7,9 +7,10 @@ enemy_in = min(1, enemy_in + dt * 1.8);
 bar_shown = lerp(bar_shown, stage_score, min(1, dt * 7));
 
 if (state == "wait") {
-    // บนเว็บรอ init จากหน้าเว็บ ในโหมดทดสอบใน GameMaker เริ่มเองด้วย seed 4821
+    // บนเว็บรอ init จากหน้าเว็บ ในโหมดทดสอบเริ่มเองด้วย seed สุ่ม
     if (global.yom_ready || !global.yom_is_web) {
-        if (!global.yom_is_web) { yom_rng_seed(4821); global.yom_seed0 = 4821; global.run_id = "dev"; }
+        // โหมดทดสอบ (ไม่ผ่านเว็บ): สุ่ม seed ใหม่ทุกรอบ แสดงเลข seed บนจอ ใช้แจ้งบั๊กแล้วเล่นซ้ำได้ (โหมดนี้ไม่ส่งผลไป backend)
+        if (!global.yom_is_web) { randomize(); global.yom_seed0 = irandom_range(1, 2147483646); yom_rng_seed(global.yom_seed0); global.run_id = "dev"; }
         begin_stage();
         roll_all();
         state = "play";

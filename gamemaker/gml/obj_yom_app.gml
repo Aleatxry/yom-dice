@@ -17,7 +17,7 @@ start_run = function(_d) {
         yom_send(json_stringify({ type: "start", difficulty: _d }));
         screen = "waiting"; wait_t = 0;
     } else {
-        // ทดสอบใน GameMaker: ข้ามเว็บ ใช้ seed 4821
+        // ทดสอบใน GameMaker: ข้ามเว็บ ใช้ seed สุ่ม (โชว์บนจอเล่น)
         screen = "menu";
         instance_create_depth(0, 0, -10, obj_yom_play);
     }

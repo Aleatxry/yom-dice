@@ -1,6 +1,6 @@
 :root{--bg:#171a1f;--bg2:#1d2128;--panel:#242830;--edge:#0e1014;--line:#383d48;--dim:#7a7f8c;--mid:#9a9a98;--hi:#bdb7a6;
  --ember:#a56c5f;--ochre:#a58f62;--moss:#71906f;--ink:#6b78a0;
- --px:'Pixelify Sans',monospace;--th:'IBM Plex Sans Thai',system-ui,sans-serif}
+ --px:'Pixelify Sans',monospace;--th:'Pixelify Sans',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
 html,body{background:#101216;color:var(--mid);font-family:var(--th);font-size:16px}
 .app{max-width:480px;min-height:100svh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;gap:12px;padding:14px 16px 24px;position:relative}

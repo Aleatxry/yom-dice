@@ -1,6 +1,6 @@
 {
-  "name": "พระหน้าหก (Six-Faced Amulet)",
-  "description": "เครื่องรางจากเกม Loss and Woe: ก้านเลข 6 +6 แต้มต่อก้าน\nSticks showing 6: +6 points per stick",
+  "name": "Six-Faced Amulet",
+  "description": "A charm from Loss and Woe. Sticks showing 6: +6 points each.",
   "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/4.svg",
   "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
   "attributes": [
@@ -9,12 +9,8 @@
       "value": "Common"
     },
     {
-      "trait_type": "ความหายาก",
-      "value": "ธรรมดา"
-    },
-    {
       "trait_type": "Ability",
-      "value": "Sticks showing 6: +6 points per stick"
+      "value": "Sticks showing 6: +6 points each"
     }
   ],
   "properties": {

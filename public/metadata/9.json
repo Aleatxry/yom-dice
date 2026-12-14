@@ -1,6 +1,6 @@
 {
-  "name": "ตาชั่งพญายม (Scales of Phaya Yom)",
-  "description": "เครื่องรางจากเกม Loss and Woe: มือสุดท้ายของด่าน ตัวคูณ ×2\nLast hand of a stage: multiplier ×2",
+  "name": "Yama's Scales",
+  "description": "A charm from Loss and Woe. Last hand of a hell: multiplier x2.",
   "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/9.svg",
   "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
   "attributes": [
@@ -9,12 +9,8 @@
       "value": "Legendary"
     },
     {
-      "trait_type": "ความหายาก",
-      "value": "ตำนาน"
-    },
-    {
       "trait_type": "Ability",
-      "value": "Last hand of a stage: multiplier ×2"
+      "value": "Last hand of a hell: multiplier x2"
     }
   ],
   "properties": {

@@ -1,6 +1,6 @@
 {
-  "name": "ลูกประคำ (Prayer Beads)",
-  "description": "เครื่องรางจากเกม Loss and Woe: มือ +1 ต่อด่าน\n+1 hand per stage",
+  "name": "Prayer Beads",
+  "description": "A charm from Loss and Woe. +1 hand per hell.",
   "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/5.svg",
   "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
   "attributes": [
@@ -9,12 +9,8 @@
       "value": "Common"
     },
     {
-      "trait_type": "ความหายาก",
-      "value": "ธรรมดา"
-    },
-    {
       "trait_type": "Ability",
-      "value": "+1 hand per stage"
+      "value": "+1 hand per hell"
     }
   ],
   "properties": {

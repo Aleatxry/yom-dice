@@ -1,16 +1,12 @@
 {
-  "name": "เบี้ยแก้ (Cowrie Charm)",
-  "description": "เครื่องรางจากเกม Loss and Woe: เขย่าใหม่ +1 ครั้งต่อมือ\n+1 shake per hand",
+  "name": "Cowrie Charm",
+  "description": "A charm from Loss and Woe. +1 shake per hand.",
   "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/2.svg",
   "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
   "attributes": [
     {
       "trait_type": "Rarity",
       "value": "Common"
-    },
-    {
-      "trait_type": "ความหายาก",
-      "value": "ธรรมดา"
     },
     {
       "trait_type": "Ability",

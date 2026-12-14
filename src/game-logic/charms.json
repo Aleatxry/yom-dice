@@ -12,7 +12,7 @@
       "nameEn": "Even Takrut",
       "rarity": "common",
       "ability": "ก้านเลขคู่ +3 แต้มต่อก้าน",
-      "abilityEn": "Even-numbered sticks: +3 points per stick"
+      "abilityEn": "Even sticks: +3 points each"
     },
     {
       "id": 2,
@@ -28,7 +28,7 @@
       "nameEn": "Yantra Cloth",
       "rarity": "common",
       "ability": "มือคู่/สองคู่ ตัวคูณ +1",
-      "abilityEn": "Pair / Two Pair: +1 multiplier"
+      "abilityEn": "Pair or Two Pair: +1 multiplier"
     },
     {
       "id": 4,
@@ -36,7 +36,7 @@
       "nameEn": "Six-Faced Amulet",
       "rarity": "common",
       "ability": "ก้านเลข 6 +6 แต้มต่อก้าน",
-      "abilityEn": "Sticks showing 6: +6 points per stick"
+      "abilityEn": "Sticks showing 6: +6 points each"
     },
     {
       "id": 5,
@@ -44,7 +44,7 @@
       "nameEn": "Prayer Beads",
       "rarity": "common",
       "ability": "มือ +1 ต่อด่าน",
-      "abilityEn": "+1 hand per stage"
+      "abilityEn": "+1 hand per hell"
     },
     {
       "id": 6,
@@ -52,20 +52,20 @@
       "nameEn": "Black Cat",
       "rarity": "rare",
       "ability": "ก้านเลข 1 ให้ตัวคูณ +1 ต่อก้าน",
-      "abilityEn": "Sticks showing 1: +1 multiplier per stick"
+      "abilityEn": "Sticks showing 1: +1 multiplier each"
     },
     {
       "id": 7,
       "name": "ไม้เท้ายมบาล",
-      "nameEn": "Warden's Staff",
+      "nameEn": "Yama's Staff",
       "rarity": "rare",
       "ability": "มีเลขเดียวกันตั้งแต่ 3 ก้าน ตัวคูณ ×1.5",
-      "abilityEn": "Three or more of the same number: multiplier ×1.5"
+      "abilityEn": "3 or more of the same number: multiplier x1.5"
     },
     {
       "id": 8,
       "name": "เข็มทิศเรียง",
-      "nameEn": "Straight Compass",
+      "nameEn": "Order Compass",
       "rarity": "rare",
       "ability": "มือเรียง แต้มฐาน +60",
       "abilityEn": "Straight: +60 base points"
@@ -73,10 +73,10 @@
     {
       "id": 9,
       "name": "ตาชั่งพญายม",
-      "nameEn": "Scales of Phaya Yom",
+      "nameEn": "Yama's Scales",
       "rarity": "legendary",
       "ability": "มือสุดท้ายของด่าน ตัวคูณ ×2",
-      "abilityEn": "Last hand of a stage: multiplier ×2"
+      "abilityEn": "Last hand of a hell: multiplier x2"
     },
     {
       "id": 10,
@@ -84,7 +84,7 @@
       "nameEn": "Heart of Return",
       "rarity": "legendary",
       "ability": "แพ้แล้วรอด 1 ครั้งต่อรอบ กลับด่านเดิมพร้อม 1 มือ",
-      "abilityEn": "Survive one loss per run: return to the same stage with 1 hand"
+      "abilityEn": "Survive one defeat per run, return with 1 hand"
     }
   ]
 }

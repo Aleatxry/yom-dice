@@ -11,14 +11,14 @@ enemy_name = ""; enemy_effect = ""; enemy_fx = [];
 last = undefined;            // ผลมือที่ตีล่าสุด
 actions = [];                // บันทึกการเล่น: เขย่าใหม่ = มาสก์ก้านที่ค้างไว้ (0–31) · ตีมือ = 32
 result_text = "";
-note = ""; note_t = 0;       // ข้อความแจ้ง เช่น ได้ relic
+note = ""; note_t = 0;       // notice text, e.g. relic obtained
 
 begin_stage = function() {
     var hell = global.yom_rules.hells[stage - 1];
     var p = yom_stage_params(stage - 1, relics);
     hands_left = p.hands; shakes_per_hand = p.shakes; max_hold = p.max_hold;
     stage_score = 0; target = hell.target;
-    enemy_name = hell.enemy.th; enemy_fx = hell.enemy.effects; enemy_effect = yom_enemy_text(stage - 1);
+    enemy_name = hell.enemy.name; enemy_fx = hell.enemy.effects; enemy_effect = yom_enemy_text(stage - 1);
 };
 
 // ลำดับการสุ่ม (JS ต้องเหมือนกัน): เริ่มมือ = สุ่ม 5 ก้านเรียง 0..4, เขย่าใหม่ = สุ่มเฉพาะก้านที่ไม่ค้างไว้ เรียง 0..4
@@ -48,7 +48,7 @@ reroll = function() {
 
 end_run = function(_win) {
     state = "over";
-    result_text = _win ? "ผ่านครบ 8 ขุม" : "แพ้ที่ขุม " + string(stage);
+    result_text = _win ? "All 8 hells cleared" : "Fell in hell " + string(stage);
     yom_report_end(_win, stage, run_score, actions);
     yom_record_run(_win, run_score);
 };
@@ -67,7 +67,7 @@ play_hand = function() {
         var drop = yom_roll_plain_drop(stage);
         if (drop != "" && array_length(relics) < global.yom_rules.maxRelics) {
             array_push(relics, drop);
-            note = "ได้ relic: " + yom_relic(drop).th; note_t = room_speed * 4;
+            note = "Relic obtained: " + yom_relic(drop).name; note_t = room_speed * 4;
         } else note = "";
         stage++;
         begin_stage();

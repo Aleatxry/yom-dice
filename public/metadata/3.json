@@ -1,6 +1,6 @@
 {
-  "name": "ผ้ายันต์ (Yantra Cloth)",
-  "description": "เครื่องรางจากเกม Loss and Woe: มือคู่/สองคู่ ตัวคูณ +1\nPair / Two Pair: +1 multiplier",
+  "name": "Yantra Cloth",
+  "description": "A charm from Loss and Woe. Pair or Two Pair: +1 multiplier.",
   "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/3.svg",
   "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
   "attributes": [
@@ -9,12 +9,8 @@
       "value": "Common"
     },
     {
-      "trait_type": "ความหายาก",
-      "value": "ธรรมดา"
-    },
-    {
       "trait_type": "Ability",
-      "value": "Pair / Two Pair: +1 multiplier"
+      "value": "Pair or Two Pair: +1 multiplier"
     }
   ],
   "properties": {

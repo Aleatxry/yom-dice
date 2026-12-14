@@ -1,16 +1,12 @@
 {
-  "name": "เข็มทิศเรียง (Straight Compass)",
-  "description": "เครื่องรางจากเกม Loss and Woe: มือเรียง แต้มฐาน +60\nStraight: +60 base points",
+  "name": "Order Compass",
+  "description": "A charm from Loss and Woe. Straight: +60 base points.",
   "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/8.svg",
   "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
   "attributes": [
     {
       "trait_type": "Rarity",
       "value": "Rare"
-    },
-    {
-      "trait_type": "ความหายาก",
-      "value": "หายาก"
     },
     {
       "trait_type": "Ability",

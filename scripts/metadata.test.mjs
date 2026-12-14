@@ -24,7 +24,8 @@ test("every metadata file exists, parses, and matches its charm", () => {
     const file = join(root, "public/metadata", `${c.id}.json`);
     assert.ok(existsSync(file), `missing ${c.id}.json`);
     const m = JSON.parse(readFileSync(file, "utf8"));
-    assert.ok(m.name.startsWith(c.name), `name mismatch for ${c.id}`);
+    assert.equal(m.name, c.nameEn, `name mismatch for ${c.id}`);
+    assert.ok(!/[\u0E00-\u0E7F]/.test(JSON.stringify(m)), `Thai text left in ${c.id}.json`);
     assert.equal(m.properties.charm_id, c.id);
     assert.equal(m.properties.rarity, c.rarity);
     assert.match(m.image, new RegExp(`/metadata/img/${c.id}\\.svg$`));

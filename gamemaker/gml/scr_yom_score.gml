@@ -103,7 +103,7 @@ function yom_score_hand(_s, _enemy, _relics, _last) {
     }
     var point = sum + base + add_point;
     var m = (mult + add_mult) * times_mult;
-    return { hand: hid, name: h.th, point: point, mult: m, total: floor(point * m) };
+    return { hand: hid, name: h.name, point: point, mult: m, total: floor(point * m) };
 }
 
 // _hi = ลำดับขุมเริ่มจาก 0 คืน struct { hands, shakes, max_hold }
@@ -139,6 +139,6 @@ function yom_roll_plain_drop(_cleared) {
 // อาร์เรย์ effect ของศัตรูในขุม _hi และข้อความอธิบาย
 function yom_enemy_text(_hi) {
     var en = global.yom_rules.hells[_hi].enemy.effects, t = "";
-    for (var e = 0; e < array_length(en); e++) t += (e > 0 ? " · " : "") + en[e].th;
+    for (var e = 0; e < array_length(en); e++) t += (e > 0 ? " · " : "") + en[e].text;
     return t;
 }

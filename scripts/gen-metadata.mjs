@@ -71,13 +71,12 @@ for (const c of charms) {
   if (!r) throw new Error(`rarity ไม่รู้จัก: ${c.rarity} (id ${c.id})`);
   writeFileSync(join(outDir, "img", `${c.id}.svg`), placeholderSvg(c.id, c.rarity));
   const meta = {
-    name: `${c.name} (${c.nameEn})`,
-    description: `เครื่องรางจากเกม Loss and Woe: ${c.ability}\n${c.abilityEn}`,
+    name: c.nameEn,
+    description: `A charm from Loss and Woe. ${c.abilityEn}.`,
     image: `${siteUrl}/metadata/img/${c.id}.svg`,
     external_url: siteUrl,
     attributes: [
       { trait_type: "Rarity", value: r.en },
-      { trait_type: "ความหายาก", value: r.th },
       { trait_type: "Ability", value: c.abilityEn },
     ],
     properties: { charm_id: c.id, rarity: c.rarity, art: "placeholder" },

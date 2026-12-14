@@ -1,6 +1,6 @@
 {
-  "name": "ตะกรุดเลขคู่ (Even Takrut)",
-  "description": "เครื่องรางจากเกม Loss and Woe: ก้านเลขคู่ +3 แต้มต่อก้าน\nEven-numbered sticks: +3 points per stick",
+  "name": "Even Takrut",
+  "description": "A charm from Loss and Woe. Even sticks: +3 points each.",
   "image": "https://REPLACE-WITH-SITE-URL.invalid/metadata/img/1.svg",
   "external_url": "https://REPLACE-WITH-SITE-URL.invalid",
   "attributes": [
@@ -9,12 +9,8 @@
       "value": "Common"
     },
     {
-      "trait_type": "ความหายาก",
-      "value": "ธรรมดา"
-    },
-    {
       "trait_type": "Ability",
-      "value": "Even-numbered sticks: +3 points per stick"
+      "value": "Even sticks: +3 points each"
     }
   ],
   "properties": {

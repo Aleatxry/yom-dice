@@ -1,5 +1,5 @@
 // scr_yom_ui — ตัวช่วยวาด UI (Script asset) ใช้กับห้อง 360 × 720
-// ต้องมี font ชื่อ fnt_th (รองรับไทย) ดู SETUP.md
+// Needs a font asset named fnt_main (see SETUP.md)
 
 function yom_colors_init() {
     global.c_bg    = make_color_rgb(23,26,31);
@@ -38,7 +38,7 @@ function yom_seg(_x1, _y1, _x2, _y2, _label, _on) {
     draw_set_color(_on ? global.c_ochre : global.c_line); draw_rectangle(_x1, _y1, _x2, _y2, true);
     draw_set_halign(fa_center); draw_set_valign(fa_middle);
     draw_set_color(_on ? global.c_hi : global.c_dim);
-    draw_text((_x1 + _x2) / 2, (_y1 + _y2) / 2, (_on ? "● " : "") + _label);
+    draw_text((_x1 + _x2) / 2, (_y1 + _y2) / 2, (_on ? "> " : "") + _label);
     draw_set_valign(fa_top);
     return hover && mouse_check_button_released(mb_left);
 }
@@ -72,5 +72,5 @@ function yom_record_run(_win, _score) {
 }
 function yom_short_addr(_a) {
     if (string_length(_a) < 12) return _a;
-    return string_copy(_a, 1, 6) + "…" + string_copy(_a, string_length(_a) - 3, 4);
+    return string_copy(_a, 1, 6) + "..." + string_copy(_a, string_length(_a) - 3, 4);
 }
